@@ -1,4 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="app_name">虚拟桌面</string>
+    <string name="app_name">三板斧</string>
+    <string name="main_title">三板斧</string>
 </resources>

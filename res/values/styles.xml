@@ -27,6 +27,20 @@
         <item name="android:popupMenuStyle">@style/VDesk.PopupMenu</item>
     </style>
 
+    <!-- 强制更新页：半透明、居中卡片式，不铺满全屏。 -->
+    <style name="VDesk.UpdateDialog" parent="@android:style/Theme.Material.Dialog">
+        <item name="android:windowNoTitle">true</item>
+        <item name="android:windowIsTranslucent">true</item>
+        <item name="android:windowBackground">@android:color/transparent</item>
+        <item name="android:backgroundDimEnabled">true</item>
+        <item name="android:windowCloseOnTouchOutside">false</item>
+        <item name="android:statusBarColor">@android:color/transparent</item>
+        <item name="android:navigationBarColor">@android:color/transparent</item>
+        <item name="android:colorAccent">@color/vdesk_accent</item>
+        <item name="android:textColorPrimary">@color/vdesk_text</item>
+        <item name="android:textColorSecondary">@color/vdesk_text_dim</item>
+    </style>
+
     <style name="VDesk.PopupMenu" parent="@android:style/Widget.Material.PopupMenu">
         <item name="android:popupBackground">@drawable/bg_popup</item>
         <item name="android:listSelector">@drawable/bg_row</item>

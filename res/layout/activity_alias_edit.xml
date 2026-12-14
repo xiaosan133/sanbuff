@@ -1,41 +1,199 @@
 <?xml version="1.0" encoding="utf-8"?>
-<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+<!-- 应用设置页：别名 + 设备档案功能 + 加载路径 + 路径重定向 + WebView 指纹（每应用一份）。 -->
+<ScrollView xmlns:android="http://schemas.android.com/apk/res/android"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
-    android:orientation="vertical"
     android:background="@color/vdesk_bg"
-    android:padding="@dimen/sp_4">
+    android:fillViewport="true">
 
-    <TextView
-        android:id="@+id/appName"
-        style="@style/VDesk.PageTitle"
+    <LinearLayout
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:layout_marginTop="@dimen/sp_2" />
+        android:orientation="vertical"
+        android:padding="@dimen/sp_4">
 
-    <TextView
-        android:id="@+id/hint"
-        style="@style/VDesk.SectionNote"
-        android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:layout_marginTop="@dimen/sp_1"
-        android:layout_marginBottom="@dimen/sp_4" />
+        <TextView
+            android:id="@+id/appName"
+            style="@style/VDesk.PageTitle"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="@dimen/sp_2" />
 
-    <EditText
-        android:id="@+id/alias"
-        style="@style/VDesk.Input"
-        android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:hint="新名称"
-        android:inputType="text"
-        android:maxLines="1"
-        android:singleLine="true" />
+        <TextView
+            android:id="@+id/hint"
+            style="@style/VDesk.SectionNote"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="@dimen/sp_1"
+            android:layout_marginBottom="@dimen/sp_4" />
 
-    <Button
-        android:id="@+id/btnSave"
-        style="@style/VDesk.ButtonPrimary"
-        android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:layout_marginTop="@dimen/sp_6"
-        android:text="保存" />
-</LinearLayout>
+        <TextView
+            style="@style/VDesk.ItemTitle"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:text="应用别名" />
+
+        <EditText
+            android:id="@+id/alias"
+            style="@style/VDesk.Input"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="@dimen/sp_1"
+            android:hint="新名称"
+            android:inputType="text"
+            android:maxLines="1"
+            android:singleLine="true" />
+
+        <TextView
+            style="@style/VDesk.ItemTitle"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="@dimen/sp_6"
+            android:text="设备档案功能" />
+
+        <Switch
+            android:id="@+id/swUseProxy"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="@dimen/sp_1"
+            android:text="使用设备代理（设备编辑页配置）"
+            android:textSize="14sp" />
+
+        <TextView
+            android:id="@+id/proxyNote"
+            style="@style/VDesk.SectionNote"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="@dimen/sp_1"
+            android:text="代理的具体值在「虚拟设备 → 编辑」里按设备配置；这里只决定本应用是否启用。" />
+
+        <TextView
+            style="@style/VDesk.ItemTitle"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="@dimen/sp_6"
+            android:text="加载路径" />
+
+        <RadioGroup
+            android:id="@+id/rgPath"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="@dimen/sp_1"
+            android:orientation="vertical">
+
+            <RadioButton
+                android:id="@+id/rbSystemPath"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:text="系统路径（最快，但会自动更新）" />
+
+            <RadioButton
+                android:id="@+id/rbVirtualReal"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:text="虚拟真路径（apk 版本稳定）" />
+
+            <RadioButton
+                android:id="@+id/rbVirtualFake"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:text="虚拟假路径（强伪装，但启动稍慢）" />
+        </RadioGroup>
+
+        <TextView
+            android:id="@+id/pathNote"
+            style="@style/VDesk.SectionNote"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="@dimen/sp_1" />
+
+        <TextView
+            style="@style/VDesk.ItemTitle"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="@dimen/sp_6"
+            android:text="路径重定向" />
+
+        <RadioGroup
+            android:id="@+id/rgRedirect"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="@dimen/sp_1"
+            android:orientation="vertical">
+
+            <RadioButton
+                android:id="@+id/rbPltHook"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:text="PLT hook（性能高）" />
+
+            <RadioButton
+                android:id="@+id/rbSeccomp"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:text="seccomp bpf（强伪装）" />
+        </RadioGroup>
+
+        <TextView
+            style="@style/VDesk.ItemTitle"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="@dimen/sp_6"
+            android:text="WebView 指纹" />
+
+        <Switch
+            android:id="@+id/swWebFp"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="@dimen/sp_1"
+            android:text="JS 注入"
+            android:textSize="14sp" />
+
+        <Switch
+            android:id="@+id/swNativeHook"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="@dimen/sp_1"
+            android:alpha="0.4"
+            android:enabled="false"
+            android:text="Native Hook"
+            android:textSize="14sp" />
+
+        <TextView
+            style="@style/VDesk.SectionNote"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="@dimen/sp_1"
+            android:text="Native Hook 依赖定制版本，暂不可用。" />
+
+        <TextView
+            style="@style/VDesk.ItemTitle"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="@dimen/sp_6"
+            android:text="启动优化（实验）" />
+
+        <Switch
+            android:id="@+id/swNoVerify"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="@dimen/sp_1"
+            android:text="跳过 ART 类校验"
+            android:textSize="14sp" />
+
+        <TextView
+            style="@style/VDesk.SectionNote"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="@dimen/sp_1"
+            android:text="建议仅对确认稳定的应用开启。" />
+
+        <Button
+            android:id="@+id/btnSave"
+            style="@style/VDesk.ButtonPrimary"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="@dimen/sp_6"
+            android:text="保存" />
+    </LinearLayout>
+</ScrollView>

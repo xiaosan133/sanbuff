@@ -36,7 +36,7 @@ public class AppRepository {
      *  UI 包依赖引擎包（自然方向），且任何入口先碰到仓库都会自动补初始化。 */
     private void ensureInit() {
         if (mContext != null) return;
-        android.content.Context c = com.minimal.virtual.VApp.getAppContext();
+        android.content.Context c = com.sanbuff.virtual.VApp.getAppContext();
         if (c != null) init(c);
     }
 
@@ -70,6 +70,30 @@ public class AppRepository {
             mApps.add(app);
             save();
         }
+    }
+
+    /** 导入/更新：同包名就地替换（重导时 launcher/appClass 可能变，不能只留旧条目）。
+     *  用户设置（别名、加载路径、重定向）必须保留 —— 新 AppInfo 是解析 APK 刚造的、全是默认值。 */
+    public synchronized void upsert(AppInfo app) {
+        for (int i = 0; i < mApps.size(); i++) {
+            AppInfo old = mApps.get(i);
+            if (old.packageName.equals(app.packageName)) {
+                app.pathMode = old.pathMode;
+                app.redirectMode = old.redirectMode;
+                app.webFpEnabled = old.webFpEnabled;
+                app.useLocation = old.useLocation;
+                app.useProxy = old.useProxy;
+                app.noVerifyEnabled = old.noVerifyEnabled;
+                for (Map.Entry<String, String> e : old.getAliases().entrySet()) {
+                    app.setAlias(e.getKey(), e.getValue());
+                }
+                mApps.set(i, app);
+                save();
+                return;
+            }
+        }
+        mApps.add(app);
+        save();
     }
 
     public synchronized void remove(String packageName) {
@@ -106,6 +130,13 @@ public class AppRepository {
                 app.applicationClass = nn(o.optString("applicationClass"));
                 app.cacheDir = nn(o.optString("cacheDir"));
                 app.nativeDir = nn(o.optString("nativeDir"));
+                app.pathMode = o.optInt("pathMode", AppInfo.PATH_VIRTUAL_REAL);
+                app.redirectMode = o.optInt("redirectMode", AppInfo.REDIRECT_SECCOMP);
+                app.sysMissing = o.optBoolean("sysMissing", false);
+                app.webFpEnabled = o.optBoolean("webFp", false);
+                app.noVerifyEnabled = o.optBoolean("noVerify", false);
+                app.useLocation = o.optBoolean("useLoc", false);
+                app.useProxy = o.optBoolean("useProxy", false);
                 if (o.has("aliases")) {
                     JSONObject aliases = o.getJSONObject("aliases");
                     Iterator<String> keys = aliases.keys();
@@ -136,6 +167,13 @@ public class AppRepository {
                 o.put("applicationClass", nz(a.applicationClass));
                 o.put("cacheDir", nz(a.cacheDir));
                 o.put("nativeDir", nz(a.nativeDir));
+                o.put("pathMode", a.pathMode);
+                o.put("redirectMode", a.redirectMode);
+                o.put("sysMissing", a.sysMissing);
+                o.put("webFp", a.webFpEnabled);
+                o.put("noVerify", a.noVerifyEnabled);
+                o.put("useLoc", a.useLocation);
+                o.put("useProxy", a.useProxy);
                 JSONObject aliases = new JSONObject();
                 for (Map.Entry<String, String> e : a.getAliases().entrySet()) {
                     aliases.put(e.getKey(), e.getValue());

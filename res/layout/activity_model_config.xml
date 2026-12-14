@@ -1,0 +1,133 @@
+<?xml version="1.0" encoding="utf-8"?>
+<ScrollView xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:background="@color/vdesk_bg"
+    android:fillViewport="true">
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:orientation="vertical"
+        android:padding="@dimen/sp_4">
+
+        <TextView
+            style="@style/VDesk.PageTitle"
+            android:layout_width="match_parent"
+            android:layout_height="@dimen/header_height"
+            android:gravity="center_vertical"
+            android:text="模型配置" />
+
+        <TextView
+            style="@style/VDesk.ItemTitle"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="@dimen/sp_3"
+            android:text="模型" />
+
+        <Spinner
+            android:id="@+id/spinnerModel"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="@dimen/sp_1" />
+
+        <TextView
+            style="@style/VDesk.ItemTitle"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="@dimen/sp_3"
+            android:text="接口地址" />
+
+        <EditText
+            android:id="@+id/etBaseUrl"
+            style="@style/VDesk.Input"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="@dimen/sp_1"
+            android:hint="https://api.example.com/v1"
+            android:inputType="textUri"
+            android:maxLines="1"
+            android:singleLine="true" />
+
+        <TextView
+            style="@style/VDesk.ItemTitle"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="@dimen/sp_3"
+            android:text="模型名称" />
+
+        <EditText
+            android:id="@+id/etModel"
+            style="@style/VDesk.Input"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="@dimen/sp_1"
+            android:hint="deepseek-chat"
+            android:inputType="text"
+            android:maxLines="1"
+            android:singleLine="true" />
+
+        <TextView
+            style="@style/VDesk.ItemTitle"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="@dimen/sp_3"
+            android:text="API Key" />
+
+        <EditText
+            android:id="@+id/etApiKey"
+            style="@style/VDesk.Input"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="@dimen/sp_1"
+            android:hint="sk-..."
+            android:inputType="textPassword"
+            android:maxLines="1"
+            android:singleLine="true" />
+
+        <Switch
+            android:id="@+id/swCloudAgent"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="@dimen/sp_4"
+            android:paddingTop="@dimen/sp_2"
+            android:paddingBottom="@dimen/sp_2"
+            android:text="云端 Agent"
+            android:textColor="@color/vdesk_text"
+            android:textSize="15sp"
+            android:visibility="gone" />
+
+        <TextView
+            android:id="@+id/tvCloudAgentHint"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:text="VIP 特权，支持更多底层能力"
+            android:textColor="@color/vdesk_text_dim"
+            android:textSize="12sp"
+            android:visibility="gone" />
+
+        <TextView
+            android:id="@+id/tvStatus"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="@dimen/sp_3"
+            android:textColor="@color/vdesk_text_dim"
+            android:textSize="13sp" />
+
+        <Button
+            android:id="@+id/btnValidate"
+            style="@style/VDesk.ButtonPrimary"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="@dimen/sp_4"
+            android:text="验证 Key" />
+
+        <Button
+            android:id="@+id/btnSave"
+            style="@style/VDesk.ButtonPrimary"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="@dimen/sp_2"
+            android:text="保存" />
+    </LinearLayout>
+</ScrollView>

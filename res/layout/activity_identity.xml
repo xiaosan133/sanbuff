@@ -1,0 +1,140 @@
+<?xml version="1.0" encoding="utf-8"?>
+<ScrollView xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:background="@color/vdesk_bg"
+    android:fillViewport="true">
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:orientation="vertical"
+        android:padding="@dimen/sp_4">
+
+        <ImageView
+            android:id="@+id/idAvatar"
+            android:layout_width="96dp"
+            android:layout_height="96dp"
+            android:layout_gravity="center_horizontal"
+            android:layout_marginTop="@dimen/sp_4"
+            android:background="@drawable/bg_avatar_default"
+            android:contentDescription="头像"
+            android:padding="26dp"
+            android:scaleType="fitCenter"
+            android:src="@android:drawable/ic_menu_myplaces" />
+
+        <TextView
+            android:id="@+id/idAvatarHint"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="@dimen/sp_2"
+            android:gravity="center"
+            android:text="点击头像修改"
+            android:textColor="@color/vdesk_text_dim"
+            android:textSize="12sp" />
+
+        <TextView
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="@dimen/sp_6"
+            android:text="昵称"
+            android:textColor="@color/vdesk_text_dim"
+            android:textSize="13sp" />
+
+        <EditText
+            android:id="@+id/idNickname"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="@dimen/sp_2"
+            android:background="@drawable/bg_input_field"
+            android:maxLength="24"
+            android:padding="10dp"
+            android:textColor="@color/vdesk_text"
+            android:textColorHint="@color/vdesk_text_dim"
+            android:textSize="13sp" />
+
+        <TextView
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="@dimen/sp_4"
+            android:text="联系方式"
+            android:textColor="@color/vdesk_text_dim"
+            android:textSize="13sp" />
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="@dimen/sp_2"
+            android:orientation="horizontal">
+
+            <Spinner
+                android:id="@+id/idContactType"
+                android:layout_width="120dp"
+                android:layout_height="wrap_content" />
+
+            <EditText
+                android:id="@+id/idContactValue"
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_marginLeft="@dimen/sp_2"
+                android:layout_weight="1"
+                android:background="@drawable/bg_input_field"
+                android:hint="账号 / 号码"
+                android:maxLength="64"
+                android:padding="10dp"
+                android:textColor="@color/vdesk_text"
+                android:textColorHint="@color/vdesk_text_dim"
+                android:textSize="13sp" />
+        </LinearLayout>
+
+        <TextView
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="@dimen/sp_4"
+            android:text="个人说明（200 字以内）"
+            android:textColor="@color/vdesk_text_dim"
+            android:textSize="13sp" />
+
+        <EditText
+            android:id="@+id/idBio"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="@dimen/sp_2"
+            android:background="@drawable/bg_input_field"
+            android:gravity="top"
+            android:hint="介绍一下自己"
+            android:inputType="textMultiLine"
+            android:maxLength="200"
+            android:minLines="3"
+            android:padding="10dp"
+            android:textColor="@color/vdesk_text"
+            android:textColorHint="@color/vdesk_text_dim"
+            android:textSize="13sp" />
+
+        <TextView
+            android:id="@+id/idBioCount"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:gravity="right"
+            android:text="0/200"
+            android:textColor="@color/vdesk_text_dim"
+            android:textSize="11sp" />
+
+        <Button
+            android:id="@+id/idSave"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="@dimen/sp_6"
+            android:text="保存"
+            android:textColor="@color/vdesk_text" />
+
+        <TextView
+            android:id="@+id/idStatus"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="@dimen/sp_3"
+            android:gravity="center"
+            android:textColor="@color/vdesk_text_dim"
+            android:textSize="12sp" />
+    </LinearLayout>
+</ScrollView>

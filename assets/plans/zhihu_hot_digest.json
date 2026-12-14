@@ -1,0 +1,10 @@
+{
+  "name": "zhihu_hot_digest",
+  "site": "www.zhihu.com",
+  "kind": "use",
+  "params": "[]",
+  "goal": "open zhihu hot list",
+  "tasks_json": "{\"tasks\":[{\"skills\":[],\"action\":\"goto https://www.zhihu.com/hot\",\"verify\":\"contains:热榜\"}]}",
+  "version": 1,
+  "status": "ok"
+}

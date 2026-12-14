@@ -16,6 +16,30 @@ public class AppInfo {
     public String cacheDir;          // target_cache/<pkg>
     public String nativeDir;         // 解压 native lib 目录
 
+    /* 应用设置（每应用一份，跨设备档案共用；与 files/appcfg/<pkg>.cfg 对应） */
+    public static final int PATH_SYSTEM = 0;        // 设备已安装 APK 的真路径
+    public static final int PATH_VIRTUAL_REAL = 1;  // vdesk 副本 target_apk 真路径
+    public static final int PATH_VIRTUAL_FAKE = 2;  // PM 合成的 /data/app/<pkg>-1
+    public static final int REDIRECT_PLT = 0;       // legacy seccomp profile + PLT 表
+    public static final int REDIRECT_SECCOMP = 1;   // sc2（seccomp bpf）
+
+    public int pathMode = PATH_VIRTUAL_REAL;
+    public int redirectMode = REDIRECT_SECCOMP;
+
+    /** pathMode=PATH_SYSTEM 时记录"本机已卸载"（主进程按包事件维护；启动前会提示改用虚拟路径）。
+     *  sys 路径本身是派生数据，不在这里存 —— 由目标进程启动时向真 PM 现查。 */
+    public boolean sysMissing;
+
+    /** WebView 指纹：开启后才拦截 WebView renderer 的 bindService 并注入 JS 指纹脚本。 */
+    public boolean webFpEnabled;
+
+    /** 启动优化：跳过 ART 类校验（等价 -Xverify:none）。默认关；加固/畸形 dex 有运行期风险。 */
+    public boolean noVerifyEnabled;
+
+    /** 是否使用**设备档案**里的定位/代理（设备编辑页配置；每应用默认关）。 */
+    public boolean useLocation;
+    public boolean useProxy;
+
     public AppInfo(String packageName, String label) {
         this.packageName = packageName;
         this.label = label;

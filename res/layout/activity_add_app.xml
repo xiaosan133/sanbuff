@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- 添加应用：模式分段控件（手机已装 / 数据区 APK）+ 可勾选列表 + 底部主按钮。
+<!-- 添加应用：模式分段控件（手机已装 / 手机存储 APK）+ 可勾选列表 + 底部主按钮。
      分段控件的"选中"沿用 AddAppActivity 的 setEnabled 约定：disabled 的那一段是当前模式，
      样式在 bg_segment / segment_text 里按 state_enabled 反着写。 -->
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
@@ -36,7 +36,7 @@
             android:id="@+id/btnModeData"
             style="@style/VDesk.Segment"
             android:layout_weight="1"
-            android:text="数据区 APK" />
+            android:text="手机存储 APK" />
     </LinearLayout>
 
     <ListView

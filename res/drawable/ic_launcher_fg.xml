@@ -1,16 +1,23 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- 自适应图标前景（108 viewport，内容留在中央 38x38 安全区）：2x2 圆角方格 -->
+<!-- 自适应图标前景：与官网 favicon 一致的 SanBuff 三角标记 -->
 <vector xmlns:android="http://schemas.android.com/apk/res/android"
     android:width="108dp"
     android:height="108dp"
     android:viewportWidth="108"
     android:viewportHeight="108">
-    <path android:pathData="M39,35 h8 a4,4 0 0 1 4,4 v8 a4,4 0 0 1 -4,4 h-8 a4,4 0 0 1 -4,-4 v-8 a4,4 0 0 1 4,-4 z"
-        android:fillColor="#FF6C8CFF" />
-    <path android:pathData="M61,35 h8 a4,4 0 0 1 4,4 v8 a4,4 0 0 1 -4,4 h-8 a4,4 0 0 1 -4,-4 v-8 a4,4 0 0 1 4,-4 z"
-        android:fillColor="#996C8CFF" />
-    <path android:pathData="M39,57 h8 a4,4 0 0 1 4,4 v8 a4,4 0 0 1 -4,4 h-8 a4,4 0 0 1 -4,-4 v-8 a4,4 0 0 1 4,-4 z"
-        android:fillColor="#996C8CFF" />
-    <path android:pathData="M61,57 h8 a4,4 0 0 1 4,4 v8 a4,4 0 0 1 -4,4 h-8 a4,4 0 0 1 -4,-4 v-8 a4,4 0 0 1 4,-4 z"
-        android:fillColor="#FF6C8CFF" />
+    <group
+        android:translateX="22"
+        android:translateY="22">
+        <path
+            android:pathData="M24,34 H40"
+            android:strokeColor="#A78BFA"
+            android:strokeWidth="6"
+            android:strokeLineCap="round" />
+        <path
+            android:pathData="M16,44 L32,14 L48,44"
+            android:strokeColor="#67E8F9"
+            android:strokeWidth="6"
+            android:strokeLineCap="round"
+            android:strokeLineJoin="round" />
+    </group>
 </vector>

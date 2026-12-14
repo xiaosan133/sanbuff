@@ -1,10 +1,14 @@
 package com.vdesk;
 
+import android.Manifest;
 import android.app.Activity;
 import android.content.pm.ApplicationInfo;
+import android.content.pm.PackageInfo;
 import android.content.pm.PackageManager;
 import android.graphics.drawable.Drawable;
+import android.os.Build;
 import android.os.Bundle;
+import android.os.Environment;
 import android.os.Handler;
 import android.os.Looper;
 import android.view.View;
@@ -30,10 +34,13 @@ import java.util.List;
 import java.util.zip.ZipEntry;
 import java.util.zip.ZipFile;
 
-/** 添加应用：两种方式（手机已安装应用 / 数据区 APK）。 */
+/** 添加应用：两种方式（手机已安装应用 / 手机存储里的 APK）。 */
 public class AddAppActivity extends Activity {
 
     private static final String TAG = "VDeskAdd";
+    private static final int REQ_STORAGE = 201;
+    /** 扫 sdcard 时的最大目录深度，避免整卡递归拖慢列表。 */
+    private static final int APK_SCAN_DEPTH = 5;
 
     private ListView mList;
     private Button mBtnImport;
@@ -54,6 +61,8 @@ public class AddAppActivity extends Activity {
 
     // 数据区模式数据
     List<File> mApkFiles = new ArrayList<>();
+    /** 数据区图标缓存（key=apk 绝对路径）：每个 APK 只解析一次 resources。 */
+    final java.util.Map<String, Drawable> mApkIconCache = new java.util.HashMap<>();
 
     boolean mDataMode;
 
@@ -107,7 +116,12 @@ public class AddAppActivity extends Activity {
         mBtnModePhone.setEnabled(data);
         mBtnModeData.setEnabled(!data);
         if (data) {
-            loadApkFiles();
+            if (ensureStoragePermission()) {
+                loadApkFiles();
+            } else {
+                mApkFiles.clear();
+                mCheckedApk = new boolean[0];
+            }
         } else if (mCheckedPhone == null) {
             loadInstalled();
         }
@@ -118,16 +132,74 @@ public class AddAppActivity extends Activity {
         mList.setAdapter(new RowAdapter(this, mChecked));
     }
 
-    private void loadApkFiles() {
-        mApkFiles.clear();
-        collectApks(getFilesDir(), mApkFiles);
-        mCheckedApk = new boolean[mApkFiles.size()];
+    /** 读 sdcard 需要运行时权限（targetSdk 29 + requestLegacyExternalStorage）。 */
+    private boolean ensureStoragePermission() {
+        if (Build.VERSION.SDK_INT < 23) return true;
+        if (checkSelfPermission(Manifest.permission.READ_EXTERNAL_STORAGE)
+                == PackageManager.PERMISSION_GRANTED) {
+            return true;
+        }
+        requestPermissions(new String[]{Manifest.permission.READ_EXTERNAL_STORAGE}, REQ_STORAGE);
+        return false;
     }
 
-    private void collectApks(File dir, List<File> out) {
-        // 跳过已导入的目标布局目录，避免重复列出 base.apk
+    @Override
+    public void onRequestPermissionsResult(int requestCode, String[] permissions, int[] results) {
+        super.onRequestPermissionsResult(requestCode, permissions, results);
+        if (requestCode != REQ_STORAGE) return;
+        if (results.length > 0 && results[0] == PackageManager.PERMISSION_GRANTED) {
+            if (mDataMode) setMode(true);
+        } else {
+            Toast.makeText(this, "需要存储权限才能读取手机里的 APK", Toast.LENGTH_LONG).show();
+        }
+    }
+
+    private void loadApkFiles() {
+        final File root = Environment.getExternalStorageDirectory();
+        mApkFiles.clear();
+        mCheckedApk = new boolean[0];
+        /* 整卡扫描放后台：sdcard 文件多时不能卡 UI。 */
+        new Thread(() -> {
+            final List<File> found = new ArrayList<>();
+            collectApks(root, found, 0);
+            Collections.sort(found, (a, b) ->
+                    a.getName().compareToIgnoreCase(b.getName()));
+            mHandler.post(() -> {
+                if (isFinishing()) return;
+                mApkFiles.clear();
+                mApkFiles.addAll(found);
+                mCheckedApk = new boolean[found.size()];
+                if (mDataMode) {
+                    mChecked = mCheckedApk;
+                    mList.setAdapter(new RowAdapter(this, mChecked));
+                    mBtnImport.setText("导入所选 (0)");
+                    mBtnImport.setEnabled(false);
+                }
+            });
+        }).start();
+    }
+
+    private void collectApks(File dir, List<File> out, int depth) {
+        if (dir == null || depth > APK_SCAN_DEPTH) return;
         String dn = dir.getName();
-        if (dn.equals("target_apk") || dn.equals("target_cache")) {
+        /* Android/ 下有大量受保护或无关的目录，隐藏目录不扫，避免拖慢列表。 */
+        if (dn.equals("target_cache") || dn.equals("Android") || dn.startsWith(".")) {
+            return;
+        }
+        /* target_apk 里已有完整目标布局（base.apk + splits + lib），但**不代表**已在桌面
+         * 注册：命令行/脚本铺进来的目标不会写 AppRepository。把"未注册"的列出来，导入时
+         * 只补登记、不复制（重新拷贝会覆盖现成的 base.apk/splits）。 */
+        if (dn.equals("target_apk")) {
+            File[] subs = dir.listFiles();
+            if (subs != null) {
+                for (File sub : subs) {
+                    if (!sub.isDirectory()) continue;
+                    File base = new File(sub, "base.apk");
+                    if (base.isFile() && !AppRepository.get().contains(sub.getName())) {
+                        out.add(base);
+                    }
+                }
+            }
             return;
         }
         File[] files = dir.listFiles();
@@ -136,11 +208,50 @@ public class AddAppActivity extends Activity {
         }
         for (File f : files) {
             if (f.isDirectory()) {
-                collectApks(f, out);
+                collectApks(f, out, depth + 1);
             } else if (f.getName().endsWith(".apk")) {
                 out.add(f);
             }
         }
+    }
+
+    /** 数据区文件 → 目标包名：target_apk/<pkg>/base.apk 用目录名；其余仍按文件名去 .apk。 */
+    private static String apkPkg(File f) {
+        File p = f.getParentFile();
+        if (p != null && p.getParentFile() != null
+                && "target_apk".equals(p.getParentFile().getName())) {
+            return p.getName();
+        }
+        String n = f.getName();
+        return n.endsWith(".apk") ? n.substring(0, n.length() - 4) : n;
+    }
+
+    private static boolean underTargetApk(File f) {
+        File p = f.getParentFile();
+        return p != null && p.getParentFile() != null
+                && "target_apk".equals(p.getParentFile().getName());
+    }
+
+    /** 已铺好 target_apk 布局的目标：只登记，不复制/不重建 lib。 */
+    private AppInfo registerExistingTarget(File baseApk, String pkg) {
+        String label = pkg;
+        try {
+            PackageManager pm = getPackageManager();
+            PackageInfo pi = pm.getPackageArchiveInfo(baseApk.getAbsolutePath(), 0);
+            if (pi != null && pi.applicationInfo != null) {
+                ApplicationInfo ai = pi.applicationInfo;
+                ai.sourceDir = baseApk.getAbsolutePath();
+                ai.publicSourceDir = baseApk.getAbsolutePath();
+                CharSequence cs = pm.getApplicationLabel(ai);
+                if (cs != null && cs.length() > 0) label = cs.toString();
+            }
+        } catch (Throwable t) {
+            android.util.Log.w(TAG, "label " + pkg + ": " + t);
+        }
+        AppInfo app = resolveTargetInfo(pkg, label, baseApk);
+        File lib = new File(baseApk.getParentFile(), "lib");
+        if (lib.isDirectory()) app.nativeDir = lib.getAbsolutePath();
+        return app;
     }
 
     void refreshImportButton() {
@@ -155,70 +266,114 @@ public class AddAppActivity extends Activity {
     }
 
     private void doImport() {
-        final int total = mChecked.length;
-        if (mDataMode) {
-            // 数据区模式：APK 已在数据区，直接解析目标信息并注册
-            for (int i = 0; i < total; i++) {
-                if (mChecked[i]) {
-                    File f = mApkFiles.get(i);
-                    String name = f.getName().replace(".apk", "");
-                    AppInfo app = resolveTargetInfo(name, name, f);
-                    AppRepository.get().add(app);
-                }
-            }
-            Toast.makeText(this, "已添加到桌面", Toast.LENGTH_SHORT).show();
-            finish();
-            return;
+        final List<File> apkFiles = new ArrayList<>();
+        final List<Integer> installed = new ArrayList<>();
+        for (int i = 0; i < mChecked.length; i++) {
+            if (!mChecked[i]) continue;
+            if (mDataMode) apkFiles.add(mApkFiles.get(i));
+            else installed.add(i);
         }
+        final boolean dataMode = mDataMode;
+        final int total = dataMode ? apkFiles.size() : installed.size();
+        if (total == 0) return;
 
-        // 手机模式：后台复制 APK 到 target_apk 布局 + 解压 lib + 解析 launcher
-        final List<Integer> selected = new ArrayList<>();
-        for (int i = 0; i < total; i++) {
-            if (mChecked[i]) {
-                selected.add(i);
-            }
-        }
-        if (selected.isEmpty()) {
-            return;
-        }
         mBtnImport.setEnabled(false);
         final PackageManager pm = getPackageManager();
         new Thread(() -> {
             int done = 0;
-            for (int idx : selected) {
-                final ApplicationInfo ai = mInstalled.get(idx);
-                final String label = pm.getApplicationLabel(ai).toString();
-                final String pkg = ai.packageName;
-                AppInfo app = buildTargetApp(pkg, label, new File(ai.sourceDir));
-                AppRepository.get().add(app);
+            for (int k = 0; k < total; k++) {
+                AppInfo app;
+                if (dataMode) {
+                    File src = apkFiles.get(k);
+                    if (underTargetApk(src)) {
+                        app = registerExistingTarget(src, apkPkg(src));
+                    } else {
+                        /* sdcard 上的 APK 要按手机模式铺进 target_apk（复制 + 解 lib），
+                         * 不能只登记外部路径：引擎只认 target_apk/<pkg>/base.apk。 */
+                        PackageInfo pi = pm.getPackageArchiveInfo(src.getAbsolutePath(), 0);
+                        if (pi == null || pi.packageName == null) {
+                            android.util.Log.w(TAG, "skip unreadable apk: " + src);
+                            continue;
+                        }
+                        app = buildTargetApp(pi.packageName, apkLabel(pi, src), src);
+                    }
+                } else {
+                    ApplicationInfo ai = mInstalled.get(installed.get(k));
+                    app = buildTargetApp(ai.packageName,
+                            pm.getApplicationLabel(ai).toString(), new File(ai.sourceDir));
+                }
+                AppRepository.get().upsert(app);
+                AppConfigFile.write(this, app);
                 done++;
                 final int progress = done;
-                mHandler.post(() -> mBtnImport.setText("导入中 " + progress + "/" + selected.size()));
+                mHandler.post(() -> mBtnImport.setText("导入中 " + progress + "/" + total));
             }
+            final int imported = done;
             mHandler.post(() -> {
-                Toast.makeText(AddAppActivity.this,
-                        "已导入 " + selected.size() + " 个应用", Toast.LENGTH_SHORT).show();
+                Toast.makeText(this, "已导入 " + imported + " 个应用", Toast.LENGTH_SHORT).show();
                 finish();
             });
         }).start();
     }
 
-    /** 手机模式：复制 APK 到 target_apk/<pkg>/base.apk，解压 native lib，解析 launcher。 */
-    private AppInfo buildTargetApp(String pkg, String label, File srcApk) {
-        File baseApk = new File(getFilesDir(), "target_apk/" + pkg + "/base.apk");
+    /** sdcard 上的 APK：按 archive 里的 applicationInfo 取应用名。 */
+    private String apkLabel(PackageInfo pi, File apk) {
         try {
-            if (!baseApk.exists()) {
-                baseApk.getParentFile().mkdirs();
-                copyFile(srcApk, baseApk);
+            ApplicationInfo ai = pi.applicationInfo;
+            if (ai != null) {
+                ai.sourceDir = apk.getAbsolutePath();
+                ai.publicSourceDir = apk.getAbsolutePath();
+                CharSequence cs = getPackageManager().getApplicationLabel(ai);
+                if (cs != null && cs.length() > 0) return cs.toString();
+            }
+        } catch (Throwable t) {
+            android.util.Log.w(TAG, "label " + apk + ": " + t);
+        }
+        return pi.packageName;
+    }
+
+    /** 手机模式：复制 APK 到 target_apk/<pkg>/base.apk，解压 native lib，解析 launcher。
+     *  **重导必须覆盖**：以前只在 base.apk 不存在时复制，导致“卸载-重导”后永远是旧版本
+     *  （踩过：系统已更新 9.55.0，vdesk 里还跑 10 月的 9.49.1）。APK 变了还要清旧 oat、
+     *  重解 lib——否则会拿旧 oat 配新 dex。 */
+    private AppInfo buildTargetApp(String pkg, String label, File srcApk) {
+        File dir = new File(getFilesDir(), "target_apk/" + pkg);
+        File baseApk = new File(dir, "base.apk");
+        boolean changed = true;    /* 导入是显式动作：一律用源 APK 覆盖（并重建 oat/lib） */
+        try {
+            if (changed) {
+                dir.mkdirs();
+                File tmp = new File(dir, "base.apk.tmp");
+                copyFile(srcApk, tmp);
+                if (!tmp.renameTo(baseApk)) {
+                    baseApk.delete();
+                    tmp.renameTo(baseApk);
+                }
+                deleteTree(new File(dir, "oat"));      /* 旧 oat/vdex 不能配新 dex */
+                deleteTree(new File(dir, "lib"));      /* 旧 lib 可能缺新 so */
+                /* A15 的 ART 拒绝加载"可写"的 dex —— 连 **属主可写** 也算（实测 0644 报
+                 * `Writable dex file ... is not allowed`，0444 才通过；A14 只拒 0666）。
+                 * 导入是显式动作，副本不该被改 ⇒ 直接设只读。 */
+                if (!baseApk.setReadOnly())
+                    android.util.Log.w(TAG, "setReadOnly failed: " + baseApk);
+                android.util.Log.i(TAG, "replaced base.apk: " + pkg
+                        + " (" + baseApk.length() + "B)");
             }
         } catch (IOException e) {
             android.util.Log.w(TAG, "copy APK failed for " + pkg + ": " + e.getMessage());
         }
-        File libDir = new File(baseApk.getParentFile(), "lib");
+        File libDir = new File(dir, "lib");
         extractNativeLibs(baseApk, libDir);
         AppInfo app = resolveTargetInfo(pkg, label, baseApk);
         app.nativeDir = libDir.getAbsolutePath();
         return app;
+    }
+
+    private static void deleteTree(File f) {
+        if (f == null || !f.exists()) return;
+        File[] fs = f.listFiles();
+        if (fs != null) for (File c : fs) deleteTree(c);
+        f.delete();
     }
 
     /** 从本地 APK 解析 launcher/application 类，构造带目标信息的 AppInfo。 */
@@ -328,9 +483,17 @@ public class AddAppActivity extends Activity {
             String pkg;
             String name;
             if (mOuter.mDataMode) {
-                name = mOuter.mApkFiles.get(position).getName();
-                pkg = name;
-                icon.setImageDrawable(mOuter.getDrawable(android.R.drawable.sym_def_app_icon));
+                File f = mOuter.mApkFiles.get(position);
+                pkg = apkPkg(f);
+                /* target_apk 已铺好的条目显示包名（base.apk 重名没有辨识度）；其余仍显示文件名 */
+                name = underTargetApk(f) ? f.getParentFile().getName() : f.getName();
+                Drawable d = mOuter.mApkIconCache.get(f.getAbsolutePath());
+                if (d == null) {
+                    d = AppIcons.fromApk(mOuter.getPackageManager(), f.getAbsolutePath());
+                    mOuter.mApkIconCache.put(f.getAbsolutePath(),
+                            d != null ? d : mOuter.getDrawable(android.R.drawable.sym_def_app_icon));
+                }
+                icon.setImageDrawable(d);
             } else {
                 ApplicationInfo ai = mOuter.mInstalled.get(position);
                 pkg = ai.packageName;
@@ -348,14 +511,15 @@ public class AddAppActivity extends Activity {
             label.setText(name);
             status.setText(imported ? "已导入" : "");
             check.setChecked(mChecked[position]);
-            check.setEnabled(!imported);
+            /* 已导入的行也允许勾选：再次导入 = 更新 APK（系统应用升级后要能重导） */
+            check.setEnabled(true);
             check.setOnCheckedChangeListener((buttonView, isChecked) -> {
                 mChecked[position] = isChecked;
                 mOuter.refreshImportButton();
             });
-            /* CheckBox 本身 clickable/focusable=false（避免抢 ListView 的焦点），
-             * 勾选只能由整行来触发；已导入的行不给点。 */
-            convertView.setOnClickListener(imported ? null : v -> check.toggle());
+            /* CheckBox 本身 clickable/focusable=false（避免抢 ListView 的焦点），勾选由整行触发。
+             * 已导入的行同样可点：重导会覆盖 base.apk 并重建 lib/oat。 */
+            convertView.setOnClickListener(v -> check.toggle());
             return convertView;
         }
     }

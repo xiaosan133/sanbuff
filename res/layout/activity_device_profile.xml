@@ -37,6 +37,17 @@
         android:paddingBottom="@dimen/sp_2"
         android:text="点击切换生效设备（各设备的数据区相互隔离）" />
 
+    <TextView
+        android:id="@+id/tvCloudPreset"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:paddingLeft="@dimen/sp_4"
+        android:paddingRight="@dimen/sp_4"
+        android:paddingBottom="@dimen/sp_3"
+        android:text="云端机型预设：加载中…"
+        android:textColor="@color/vdesk_text_dim"
+        android:textSize="12sp" />
+
     <ListView
         android:id="@+id/list"
         android:layout_width="match_parent"

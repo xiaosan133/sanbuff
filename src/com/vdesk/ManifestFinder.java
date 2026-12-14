@@ -21,8 +21,22 @@ public class ManifestFinder {
     static final int CHUNK_XML_START_TAG = 0x00100102;
     static final int CHUNK_XML_END_TAG = 0x00100103;
 
-    public static String[] findLauncher(String apkPath) throws Exception {
-        byte[] xmlData;
+    /** APK manifest 里 UI 侧要用到的少量字段。getPackageArchiveInfo 对个别大 APK 会整包
+     *  解析失败（实测 X 的 172MB base.apk 返回 null），这里用自己的最小解析兜底。 */
+    public static final class ApkInfo {
+        public final String packageName;
+        public final String launcherClass;
+        public final String applicationClass;
+        public final int iconRes;
+        ApkInfo(String pkg, String launcher, String appClass, int iconRes) {
+            packageName = pkg;
+            launcherClass = launcher;
+            applicationClass = appClass;
+            this.iconRes = iconRes;
+        }
+    }
+
+    private static byte[] readManifest(String apkPath) throws Exception {
         try (ZipFile zf = new ZipFile(apkPath)) {
             ZipEntry entry = zf.getEntry("AndroidManifest.xml");
             if (entry == null) return null;
@@ -30,17 +44,36 @@ public class ManifestFinder {
             byte[] buf = new byte[65536];
             InputStream is = zf.getInputStream(entry);
             int n; while ((n = is.read(buf)) != -1) baos.write(buf, 0, n);
-            xmlData = baos.toByteArray();
+            return baos.toByteArray();
         }
+    }
+
+    public static String[] findLauncher(String apkPath) throws Exception {
+        byte[] xmlData = readManifest(apkPath);
+        if (xmlData == null) return null;
         Parser p = new Parser(xmlData);
         String launcher = p.find();
         return launcher != null ? new String[]{launcher, p.mAppClass} : null;
+    }
+
+    /** 包名 / launcher / appClass / application icon 资源 id。 */
+    public static ApkInfo probe(String apkPath) {
+        try {
+            byte[] xmlData = readManifest(apkPath);
+            if (xmlData == null) return null;
+            Parser p = new Parser(xmlData);
+            p.find();
+            return new ApkInfo(p.mPackageName, p.mLauncherAct, p.mAppClass, p.mIconRes);
+        } catch (Throwable t) {
+            return null;
+        }
     }
 
     static class Parser {
         final ByteBuffer buf;
         int[] m_stringOffsets, m_strings;
         String mPackageName, mActName, mLauncherAct, mAppClass;
+        int mIconRes;   /* <application android:icon="@..."> 的资源 id */
         boolean mHasMain, mHasLauncher, mEnabled = true;
         final List<String> tagStack = new ArrayList<>();
 
@@ -122,6 +155,8 @@ public class ManifestFinder {
                     mAppClass = av;
                     if (mAppClass != null && mAppClass.startsWith(".") && mPackageName != null)
                         mAppClass = mPackageName + mAppClass;
+                } else if ("application".equals(tag) && "icon".equals(anS)) {
+                    if (ar < 0) mIconRes = ad;   /* 写成 @res 时 AXML 里是资源 id */
                 } else if ("action".equals(tag) && "name".equals(anS))
                     mHasMain |= "android.intent.action.MAIN".equals(av);
                 else if ("category".equals(tag) && "name".equals(anS))

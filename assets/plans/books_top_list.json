@@ -1,0 +1,10 @@
+{
+  "name": "books_top_list",
+  "site": "books.toscrape.com",
+  "kind": "use",
+  "params": "[]",
+  "goal": "open the books list page",
+  "tasks_json": "{\"tasks\":[{\"skills\":[],\"action\":\"goto https://books.toscrape.com\",\"verify\":\"contains:£\"}]}",
+  "version": 1,
+  "status": "ok"
+}

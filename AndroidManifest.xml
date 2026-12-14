@@ -1,6 +1,14 @@
 <?xml version="1.0" encoding="utf-8"?>
 <manifest xmlns:android="http://schemas.android.com/apk/res/android"
-    package="com.vdesk">
+    package="com.vdesk"
+    android:versionCode="6"
+    android:versionName="1.5">
+
+    <!-- ===== 可选 DEX 插件（独立安装 APK，同签名） ===== -->
+    <permission
+        android:name="com.vdesk.dexfiles.permission.READ"
+        android:protectionLevel="signature" />
+    <uses-permission android:name="com.vdesk.plugin.dex.permission.BIND" />
 
     <!-- ===== minimal-apk 引擎权限 ===== -->
     <uses-permission android:name="android.permission.QUERY_ALL_PACKAGES"/>
@@ -13,6 +21,7 @@
     <uses-permission android:name="android.permission.POST_NOTIFICATIONS"/>
     <uses-permission android:name="android.permission.CAPTURE_AUDIO_OUTPUT"/>
     <uses-permission android:name="android.permission.WRITE_EXTERNAL_STORAGE"/>
+    <uses-permission android:name="android.permission.REQUEST_INSTALL_PACKAGES"/>
     <uses-permission android:name="android.permission.READ_EXTERNAL_STORAGE"
         android:maxSdkVersion="32"/>
     <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE"/>
@@ -126,6 +135,49 @@
     <uses-permission android:name="getui.permission.GetuiService.com.xingin.xhs"/>
     <uses-permission android:name="ohos.permission.ACCESS_SEARCH_SERVICE"/>
     <uses-permission android:name="oplus.permission.settings.LAUNCH_FOR_EXPORT"/>
+    <!-- 权限面补全（2026-11-21）：真机 app 声明而宿主没声明的那些。宿主的权限面就是虚拟进程里
+         `checkSelfPermission`/appops 实际看到的权限面（checkPermission 另有引擎合成，见
+         jni/service/synth.c）；缺一条就会让依赖它的检查在虚拟环境里静默跳过。 -->
+    <uses-permission android:name="android.permission.READ_LOGS"/>
+    <uses-permission android:name="android.permission.READ_PHONE_STATE"/>
+    <uses-permission android:name="android.permission.READ_PRIVILEGED_PHONE_STATE"/>
+    <uses-permission android:name="android.permission.INSTALL_PACKAGES"/>
+    <uses-permission android:name="android.permission.KILL_BACKGROUND_PROCESSES"/>
+    <uses-permission android:name="android.permission.MANAGE_EXTERNAL_STORAGE"/>
+    <uses-permission android:name="android.permission.BODY_SENSORS"/>
+    <uses-permission android:name="android.permission.ACTIVITY_RECOGNITION"/>
+    <uses-permission android:name="android.permission.NEARBY_WIFI_DEVICES"/>
+    <uses-permission android:name="android.permission.DETECT_SCREEN_CAPTURE"/>
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE_SPECIAL_USE"/>
+    <uses-permission android:name="android.permission.ACCESS_ADSERVICES_ATTRIBUTION"/>
+    <uses-permission android:name="android.permission.ACCESS_ADSERVICES_AD_ID"/>
+    <uses-permission android:name="com.google.android.providers.gsf.permission.READ_GSERVICES"/>
+    <uses-permission android:name="com.google.android.finsky.permission.BIND_GET_INSTALL_REFERRER_SERVICE"/>
+    <!-- 【2026-12-02】补齐 WhatsApp 清单里有、vdesk 缺的 android.permission.*（权限申请流比对用）。
+         未知/受限的在这台 API29 上会被忽略，不影响；危险权限供目标以宿主 uid 真实申请。 -->
+    <uses-permission android:name="android.permission.RECEIVE_SMS"/>
+    <uses-permission android:name="android.permission.SEND_SMS"/>
+    <uses-permission android:name="android.permission.READ_PHONE_NUMBERS"/>
+    <uses-permission android:name="android.permission.READ_CALL_LOG"/>
+    <uses-permission android:name="android.permission.CALL_PHONE"/>
+    <uses-permission android:name="android.permission.ANSWER_PHONE_CALLS"/>
+    <uses-permission android:name="android.permission.MANAGE_OWN_CALLS"/>
+    <uses-permission android:name="android.permission.READ_BASIC_PHONE_STATE"/>
+    <uses-permission android:name="android.permission.WRITE_CONTACTS"/>
+    <uses-permission android:name="android.permission.READ_PROFILE"/>
+    <uses-permission android:name="android.permission.READ_SYNC_STATS"/>
+    <uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED"/>
+    <uses-permission android:name="android.permission.BROADCAST_STICKY"/>
+    <uses-permission android:name="android.permission.GET_TASKS"/>
+    <uses-permission android:name="android.permission.INSTALL_SHORTCUT"/>
+    <uses-permission android:name="android.permission.HIDE_OVERLAY_WINDOWS"/>
+    <uses-permission android:name="android.permission.USE_FULL_SCREEN_INTENT"/>
+    <uses-permission android:name="android.permission.ACCESS_LOCAL_NETWORK"/>
+    <uses-permission android:name="android.permission.DETECT_SCREEN_RECORDING"/>
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE_CAMERA"/>
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE_PHONE_CALL"/>
+    <uses-permission android:name="android.permission.RUN_USER_INITIATED_JOBS"/>
+    <uses-permission android:name="android.permission.CREDENTIAL_MANAGER_QUERY_CANDIDATE_CREDENTIALS"/>
 
     <!-- 【2026-10-05 实验·用户指定步骤】**非调试模式**：删掉手工编出的 oat → 改 false →
          启动一次让 app 上报 notifyDexLoad → 然后**等**系统空闲时自己编（验证"自动生成"这一环）。
@@ -149,7 +201,7 @@
          （dex2oat swap 耗尽 ⇒ `SwapSpace::NewFileChunk` SIGABRT，installd 报 code 6）。
          代价却很大：run-as 失效、无法观测。⇒ 切回来，性能收益靠 vdex 拿。 -->
     <application
-        android:name="com.minimal.virtual.VApp"
+        android:name=".VDeskApp"
         android:label="@string/app_name"
         android:icon="@mipmap/ic_launcher"
         android:roundIcon="@mipmap/ic_launcher"
@@ -162,6 +214,19 @@
         android:theme="@style/VDeskAppTheme">
 
         <!-- ===== vdesk UI ===== -->
+        <!-- 任务库（tasks/steps/events/plans）：主进程维护，目标进程只读校验配置 -->
+        <provider
+            android:name="com.vdesk.TaskProvider"
+            android:authorities="com.vdesk.tasks"
+            android:exported="false" />
+
+        <!-- 给同签名 DEX 插件提供 classesN.dex 的只读 fd -->
+        <provider
+            android:name=".DexFileProvider"
+            android:authorities="com.vdesk.dexfiles"
+            android:exported="true"
+            android:permission="com.vdesk.dexfiles.permission.READ" />
+
         <activity
             android:name=".MainActivity"
             android:exported="true">
@@ -170,75 +235,139 @@
                 <category android:name="android.intent.category.LAUNCHER" />
             </intent-filter>
         </activity>
+        <activity
+            android:name=".UpdateActivity"
+            android:exported="false"
+            android:launchMode="singleTask"
+            android:excludeFromRecents="true"
+            android:theme="@style/VDesk.UpdateDialog" />
+        <receiver
+            android:name=".UpdateInstallReceiver"
+            android:exported="false" />
         <activity android:name=".AddAppActivity" android:exported="false" />
-        <activity android:name=".MarketActivity" android:exported="false" />
         <activity android:name=".DeviceProfileActivity" android:exported="false" />
+        <activity android:name=".PluginActivity" android:exported="false" />
+        <activity android:name=".DeviceProfileEditActivity" android:exported="false" />
+        <activity android:name=".LocationPickerActivity" android:exported="false" />
         <activity android:name=".AliasEditActivity" android:exported="false" />
         <activity android:name=".SettingsActivity" android:exported="false" />
-        <!-- 开发预览页：在宿主进程里看首屏（stub 进程里的真首屏只活几百毫秒，抓不到帧）。
-             exported 是为了能用 adb am start 直接拉起 —— 只显示一个图标+名字，引擎不经过它。 -->
-        <activity
-            android:name=".SplashPreviewActivity"
-            android:exported="true"
-            android:theme="@style/VDeskLaunchTheme" />
+        <activity android:name=".LoginActivity" android:exported="false" />
+        <activity android:name=".IdentityActivity" android:exported="false" />
+        <activity android:name=".TaskSquareActivity" android:exported="false" />
+        <activity android:name=".PcWorkbenchActivity" android:exported="false" />
+        <service
+            android:name=".PcWorkbenchService"
+            android:exported="false"
+            android:foregroundServiceType="mediaProjection" />
+        <service
+            android:name=".CloudLinkService"
+            android:exported="false"
+            android:foregroundServiceType="dataSync" />
+        <activity android:name=".ModelConfigActivity" android:exported="false" />
+        <activity android:name=".AboutActivity" android:exported="false" />
+        <activity android:name=".RentalActivity" android:exported="false" />
+        <service
+            android:name=".RentalOverlayService"
+            android:exported="false"
+            android:foregroundServiceType="dataSync" />
 
         <!-- ===== minimal-apk 引擎组件 ===== -->
         <activity
-            android:name="com.minimal.stub.StubActivity"
+            android:name="com.sanbuff.stub.StubActivity"
             android:theme="@style/VDeskLaunchTheme"
             android:exported="true"
             android:process=":stub1"
             android:taskAffinity="com.vdesk.stub" />
         <service
-            android:name="com.minimal.stub.StubService"
+            android:name="com.sanbuff.stub.StubService"
             android:exported="false"
             android:process=":stub1" />
+        <!-- WebView 渲染进程池（P1）：bindService 命中 Chromium 的
+             SandboxedProcessService0..3 时按槽改投到这里；进程内托管 provider 的
+             ChildProcessService（见 WebViewRendererStub）。 -->
+        <service android:name="com.sanbuff.stub.WebViewRendererStub0" android:exported="true" android:process=":wvr0" />
+        <service android:name="com.sanbuff.stub.WebViewRendererStub1" android:exported="true" android:process=":wvr1" />
+        <service android:name="com.sanbuff.stub.WebViewRendererStub2" android:exported="true" android:process=":wvr2" />
+        <service android:name="com.sanbuff.stub.WebViewRendererStub3" android:exported="true" android:process=":wvr3" />
 
 
         <!-- ===== 独立进程组件虚拟化：活动池 10 进程（:actstub1..10） ===== -->
-        <activity android:name="com.minimal.stub.StubActivityAct1" android:exported="true" android:theme="@style/VDeskLaunchTheme" android:process=":actstub1" android:taskAffinity="com.vdesk.stub.act1" />
-        <activity android:name="com.minimal.stub.StubActivityAct2" android:exported="true" android:theme="@style/VDeskLaunchTheme" android:process=":actstub2" android:taskAffinity="com.vdesk.stub.act2" />
-        <activity android:name="com.minimal.stub.StubActivityAct3" android:exported="true" android:theme="@style/VDeskLaunchTheme" android:process=":actstub3" android:taskAffinity="com.vdesk.stub.act3" />
-        <activity android:name="com.minimal.stub.StubActivityAct4" android:exported="true" android:theme="@style/VDeskLaunchTheme" android:process=":actstub4" android:taskAffinity="com.vdesk.stub.act4" />
-        <activity android:name="com.minimal.stub.StubActivityAct5" android:exported="true" android:theme="@style/VDeskLaunchTheme" android:process=":actstub5" android:taskAffinity="com.vdesk.stub.act5" />
-        <activity android:name="com.minimal.stub.StubActivityAct6" android:exported="true" android:theme="@style/VDeskLaunchTheme" android:process=":actstub6" android:taskAffinity="com.vdesk.stub.act6" />
-        <activity android:name="com.minimal.stub.StubActivityAct7" android:exported="true" android:theme="@style/VDeskLaunchTheme" android:process=":actstub7" android:taskAffinity="com.vdesk.stub.act7" />
-        <activity android:name="com.minimal.stub.StubActivityAct8" android:exported="true" android:theme="@style/VDeskLaunchTheme" android:process=":actstub8" android:taskAffinity="com.vdesk.stub.act8" />
-        <activity android:name="com.minimal.stub.StubActivityAct9" android:exported="true" android:theme="@style/VDeskLaunchTheme" android:process=":actstub9" android:taskAffinity="com.vdesk.stub.act9" />
-        <activity android:name="com.minimal.stub.StubActivityAct10" android:exported="true" android:theme="@style/VDeskLaunchTheme" android:process=":actstub10" android:taskAffinity="com.vdesk.stub.act10" />
+        <activity android:name="com.sanbuff.stub.StubActivityAct1" android:exported="true" android:theme="@style/VDeskLaunchTheme" android:process=":actstub1" android:taskAffinity="com.vdesk.stub.act1" />
+        <activity android:name="com.sanbuff.stub.StubActivityAct2" android:exported="true" android:theme="@style/VDeskLaunchTheme" android:process=":actstub2" android:taskAffinity="com.vdesk.stub.act2" />
+        <activity android:name="com.sanbuff.stub.StubActivityAct3" android:exported="true" android:theme="@style/VDeskLaunchTheme" android:process=":actstub3" android:taskAffinity="com.vdesk.stub.act3" />
+        <activity android:name="com.sanbuff.stub.StubActivityAct4" android:exported="true" android:theme="@style/VDeskLaunchTheme" android:process=":actstub4" android:taskAffinity="com.vdesk.stub.act4" />
+        <activity android:name="com.sanbuff.stub.StubActivityAct5" android:exported="true" android:theme="@style/VDeskLaunchTheme" android:process=":actstub5" android:taskAffinity="com.vdesk.stub.act5" />
+        <activity android:name="com.sanbuff.stub.StubActivityAct6" android:exported="true" android:theme="@style/VDeskLaunchTheme" android:process=":actstub6" android:taskAffinity="com.vdesk.stub.act6" />
+        <activity android:name="com.sanbuff.stub.StubActivityAct7" android:exported="true" android:theme="@style/VDeskLaunchTheme" android:process=":actstub7" android:taskAffinity="com.vdesk.stub.act7" />
+        <activity android:name="com.sanbuff.stub.StubActivityAct8" android:exported="true" android:theme="@style/VDeskLaunchTheme" android:process=":actstub8" android:taskAffinity="com.vdesk.stub.act8" />
+        <activity android:name="com.sanbuff.stub.StubActivityAct9" android:exported="true" android:theme="@style/VDeskLaunchTheme" android:process=":actstub9" android:taskAffinity="com.vdesk.stub.act9" />
+        <activity android:name="com.sanbuff.stub.StubActivityAct10" android:exported="true" android:theme="@style/VDeskLaunchTheme" android:process=":actstub10" android:taskAffinity="com.vdesk.stub.act10" />
 
         <!-- ===== 独立进程组件虚拟化：服务池 10 进程（:svcstub1..10） ===== -->
-        <service android:name="com.minimal.stub.StubServiceSvc1" android:exported="false" android:process=":svcstub1" />
-        <receiver android:name="com.minimal.stub.StubReceiverSvc1" android:exported="true" android:process=":svcstub1" />
-        <service android:name="com.minimal.stub.StubServiceSvc2" android:exported="false" android:process=":svcstub2" />
-        <receiver android:name="com.minimal.stub.StubReceiverSvc2" android:exported="true" android:process=":svcstub2" />
-        <service android:name="com.minimal.stub.StubServiceSvc3" android:exported="false" android:process=":svcstub3" />
-        <receiver android:name="com.minimal.stub.StubReceiverSvc3" android:exported="true" android:process=":svcstub3" />
-        <service android:name="com.minimal.stub.StubServiceSvc4" android:exported="false" android:process=":svcstub4" />
-        <receiver android:name="com.minimal.stub.StubReceiverSvc4" android:exported="true" android:process=":svcstub4" />
-        <service android:name="com.minimal.stub.StubServiceSvc5" android:exported="false" android:process=":svcstub5" />
-        <receiver android:name="com.minimal.stub.StubReceiverSvc5" android:exported="true" android:process=":svcstub5" />
-        <service android:name="com.minimal.stub.StubServiceSvc6" android:exported="false" android:process=":svcstub6" />
-        <receiver android:name="com.minimal.stub.StubReceiverSvc6" android:exported="true" android:process=":svcstub6" />
-        <service android:name="com.minimal.stub.StubServiceSvc7" android:exported="false" android:process=":svcstub7" />
-        <receiver android:name="com.minimal.stub.StubReceiverSvc7" android:exported="true" android:process=":svcstub7" />
-        <service android:name="com.minimal.stub.StubServiceSvc8" android:exported="false" android:process=":svcstub8" />
-        <receiver android:name="com.minimal.stub.StubReceiverSvc8" android:exported="true" android:process=":svcstub8" />
-        <service android:name="com.minimal.stub.StubServiceSvc9" android:exported="false" android:process=":svcstub9" />
-        <receiver android:name="com.minimal.stub.StubReceiverSvc9" android:exported="true" android:process=":svcstub9" />
-        <service android:name="com.minimal.stub.StubServiceSvc10" android:exported="false" android:process=":svcstub10" />
-        <receiver android:name="com.minimal.stub.StubReceiverSvc10" android:exported="true" android:process=":svcstub10" />
+        <service android:name="com.sanbuff.stub.StubServiceSvc1" android:exported="false" android:foregroundServiceType="mediaProjection|dataSync" android:process=":svcstub1" />
+        <receiver android:name="com.sanbuff.stub.StubReceiverSvc1" android:exported="true" android:process=":svcstub1" />
+        <service android:name="com.sanbuff.stub.StubServiceSvc2" android:exported="false" android:foregroundServiceType="mediaProjection|dataSync" android:process=":svcstub2" />
+        <receiver android:name="com.sanbuff.stub.StubReceiverSvc2" android:exported="true" android:process=":svcstub2" />
+        <service android:name="com.sanbuff.stub.StubServiceSvc3" android:exported="false" android:foregroundServiceType="mediaProjection|dataSync" android:process=":svcstub3" />
+        <receiver android:name="com.sanbuff.stub.StubReceiverSvc3" android:exported="true" android:process=":svcstub3" />
+        <service android:name="com.sanbuff.stub.StubServiceSvc4" android:exported="false" android:foregroundServiceType="mediaProjection|dataSync" android:process=":svcstub4" />
+        <receiver android:name="com.sanbuff.stub.StubReceiverSvc4" android:exported="true" android:process=":svcstub4" />
+        <service android:name="com.sanbuff.stub.StubServiceSvc5" android:exported="false" android:foregroundServiceType="mediaProjection|dataSync" android:process=":svcstub5" />
+        <receiver android:name="com.sanbuff.stub.StubReceiverSvc5" android:exported="true" android:process=":svcstub5" />
+        <service android:name="com.sanbuff.stub.StubServiceSvc6" android:exported="false" android:foregroundServiceType="mediaProjection|dataSync" android:process=":svcstub6" />
+        <receiver android:name="com.sanbuff.stub.StubReceiverSvc6" android:exported="true" android:process=":svcstub6" />
+        <service android:name="com.sanbuff.stub.StubServiceSvc7" android:exported="false" android:foregroundServiceType="mediaProjection|dataSync" android:process=":svcstub7" />
+        <receiver android:name="com.sanbuff.stub.StubReceiverSvc7" android:exported="true" android:process=":svcstub7" />
+        <service android:name="com.sanbuff.stub.StubServiceSvc8" android:exported="false" android:foregroundServiceType="mediaProjection|dataSync" android:process=":svcstub8" />
+        <receiver android:name="com.sanbuff.stub.StubReceiverSvc8" android:exported="true" android:process=":svcstub8" />
+        <service android:name="com.sanbuff.stub.StubServiceSvc9" android:exported="false" android:foregroundServiceType="mediaProjection|dataSync" android:process=":svcstub9" />
+        <receiver android:name="com.sanbuff.stub.StubReceiverSvc9" android:exported="true" android:process=":svcstub9" />
+        <service android:name="com.sanbuff.stub.StubServiceSvc10" android:exported="false" android:foregroundServiceType="mediaProjection|dataSync" android:process=":svcstub10" />
+        <receiver android:name="com.sanbuff.stub.StubReceiverSvc10" android:exported="true" android:process=":svcstub10" />
 
         <!-- ===== 纯 receiver 池 10 进程（:rcvstub1..10）：目标那个进程只声明了 receiver（无 service）时用 ===== -->
-        <receiver android:name="com.minimal.stub.StubReceiverRcv1" android:exported="true" android:process=":rcvstub1" />
-        <receiver android:name="com.minimal.stub.StubReceiverRcv2" android:exported="true" android:process=":rcvstub2" />
-        <receiver android:name="com.minimal.stub.StubReceiverRcv3" android:exported="true" android:process=":rcvstub3" />
-        <receiver android:name="com.minimal.stub.StubReceiverRcv4" android:exported="true" android:process=":rcvstub4" />
-        <receiver android:name="com.minimal.stub.StubReceiverRcv5" android:exported="true" android:process=":rcvstub5" />
-        <receiver android:name="com.minimal.stub.StubReceiverRcv6" android:exported="true" android:process=":rcvstub6" />
-        <receiver android:name="com.minimal.stub.StubReceiverRcv7" android:exported="true" android:process=":rcvstub7" />
-        <receiver android:name="com.minimal.stub.StubReceiverRcv8" android:exported="true" android:process=":rcvstub8" />
-        <receiver android:name="com.minimal.stub.StubReceiverRcv9" android:exported="true" android:process=":rcvstub9" />
-        <receiver android:name="com.minimal.stub.StubReceiverRcv10" android:exported="true" android:process=":rcvstub10" />
+        <receiver android:name="com.sanbuff.stub.StubReceiverRcv1" android:exported="true" android:process=":rcvstub1" />
+        <receiver android:name="com.sanbuff.stub.StubReceiverRcv2" android:exported="true" android:process=":rcvstub2" />
+        <receiver android:name="com.sanbuff.stub.StubReceiverRcv3" android:exported="true" android:process=":rcvstub3" />
+        <receiver android:name="com.sanbuff.stub.StubReceiverRcv4" android:exported="true" android:process=":rcvstub4" />
+        <receiver android:name="com.sanbuff.stub.StubReceiverRcv5" android:exported="true" android:process=":rcvstub5" />
+        <receiver android:name="com.sanbuff.stub.StubReceiverRcv6" android:exported="true" android:process=":rcvstub6" />
+        <receiver android:name="com.sanbuff.stub.StubReceiverRcv7" android:exported="true" android:process=":rcvstub7" />
+        <receiver android:name="com.sanbuff.stub.StubReceiverRcv8" android:exported="true" android:process=":rcvstub8" />
+        <receiver android:name="com.sanbuff.stub.StubReceiverRcv9" android:exported="true" android:process=":rcvstub9" />
+        <receiver android:name="com.sanbuff.stub.StubReceiverRcv10" android:exported="true" android:process=":rcvstub10" />
+
+        <!-- ===== AI agent：内置浏览器（主界面 AI 菜单打开） ===== -->
+        <activity android:name="com.vdesk.AgentBrowserActivity" android:exported="false" />
+
+        <!-- ===== MediaProjection 虚拟显示 + SurfaceView ===== -->
+        <service android:name="com.vdesk.ProjectionService" android:exported="false"
+                 android:foregroundServiceType="mediaProjection|dataSync" />
+
+        <!-- ===== AI agent：主进程浮窗（前台服务）+ 控制器通道 ===== -->
+        <service android:name="com.vdesk.AgentOverlayService" android:exported="false" />
+        <receiver android:name="com.vdesk.AgentOverlayReceiver" android:exported="true">
+            <intent-filter>
+                <action android:name="com.vdesk.AGENT_OVERLAY" />
+            </intent-filter>
+        </receiver>
+
+        <receiver android:name="com.vdesk.AgentChannelReceiver" android:exported="true">
+            <intent-filter>
+                <action android:name="com.vdesk.AGENT_CHAN_TEST" />
+            </intent-filter>
+        </receiver>
+
+        <!-- 包安装/卸载 → 维护 pathMode=PATH_SYSTEM 的可用性（业务策略在主进程；
+             sys 路径本身是派生数据，由目标进程启动时向真 PM 现查）。 -->
+        <receiver android:name="com.vdesk.AppConfigReceiver" android:exported="false">
+            <intent-filter>
+                <action android:name="android.intent.action.PACKAGE_ADDED" />
+                <action android:name="android.intent.action.PACKAGE_REPLACED" />
+                <action android:name="android.intent.action.PACKAGE_REMOVED" />
+                <action android:name="android.intent.action.PACKAGE_CHANGED" />
+                <data android:scheme="package" />
+            </intent-filter>
+        </receiver>
     </application>
 </manifest>

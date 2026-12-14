@@ -6,6 +6,8 @@ SanBuff is an on-device AI agent app built on a next-generation Android containe
 In agent design, SanBuff makes full use of the low-level capabilities of its process sandbox. Built-in features — including in-app traffic capture — greatly improve the agent's execution efficiency and broaden what it can do, achieving results that ordinary on-device agents cannot reach even in principle.
 SanBuff also spoofs device fingerprints in both the app process and the WebView process, forming a highly self-consistent fingerprint spoofing system.
 
+**Android compatibility: Android 10–16 supported.**
+
 <p align="center"><img src="docs/home.png" alt="SanBuff virtual desktop" width="280"></p>
 
 ## Sandbox advantages
@@ -26,12 +28,14 @@ Combined with a stealthy seccomp-BPF design, SanBuff naturally avoids many key c
 
 In real-world testing we have progressively added dozens of anti-detection measures — soinfo in-memory field spoofing, log buffer filtering and interception, UID spoofing for isolated processes, and more.
 
-Today it runs large apps such as TikTok and WhatsApp normally, and passes the environment checks of mainstream detector tools such as Momo and Hunter.
+Today it runs large apps such as TikTok and WhatsApp normally, and passes the environment checks of mainstream detector tools such as Momo, Hunter and Ruru.
 
 <p align="center">
-  <img src="docs/detect-hunter.png" alt="Hunter detection result" width="300">
+  <img src="docs/detect-hunter.png" alt="Hunter detection result" width="240">
   &nbsp;&nbsp;
-  <img src="docs/detect-momo.jpg" alt="Momo detection result" width="300">
+  <img src="docs/detect-momo.png" alt="Momo detection result" width="240">
+  &nbsp;&nbsp;
+  <img src="docs/detect-ruru.png" alt="Ruru detection result" width="240">
 </p>
 
 ### 3. High performance
@@ -39,6 +43,58 @@ Today it runs large apps such as TikTok and WhatsApp normally, and passes the en
 The sandbox engine virtualizes the environment by intercepting and taking over system services; no subsystem is created. Its own memory and CPU footprint stays small.
 The engine supports three APK load-path configurations. With the native install path, launch speed is essentially identical to native; with a virtual "real" path, it catches up once the system has finished OAT compilation.
 Loading from a virtual "fake" path gives up OAT/VDEX loading, but spoofs the APK path throughout the process's lifetime, greatly improving anti-detection.
+
+## Architecture
+
+Three layers: application → process sandbox (capability / technology) → real Android system.
+
+```mermaid
+flowchart TB
+  subgraph APP["① Application"]
+    direction LR
+    A1["AI Agent<br/>Commands · Skills · Memory · MCP"]
+    A2["Multi-device fingerprint<br/>Build / GPU / CPU · Location · Proxy"]
+    A3["App debugging<br/>hook · input simulation · automation"]
+    A4["App auditing<br/>permissions · geofencing"]
+  end
+
+  subgraph SANDBOX["② Process sandbox"]
+    direction TB
+    subgraph CAP["Capability layer"]
+      direction LR
+      C1["Data isolation"]
+      C2["Device modification"]
+      C3["Traffic capture"]
+      C4["Script execution"]
+      C5["WebView takeover"]
+      C6["GMS services"]
+      C7["Dynamic hook"]
+      C8["Remote control"]
+    end
+    subgraph TECH["Technology layer"]
+      direction LR
+      T1["System service interception<br/>PMS · AMS · WMS · Location"]
+      T2["Path redirection<br/>syscall · PLT"]
+      T3["Memory rewriting<br/>property · soinfo"]
+      T4["Component hosting<br/>service · provider · receiver"]
+      T5["Script interpreters<br/>Lua · JS"]
+      T6["Lifecycle & process pool<br/>slot · heartbeat"]
+      T7["Environment hardening<br/>maps · SELinux · uid"]
+      T8["Communication<br/>WebSocket · shared memory"]
+      T9["Built-in debug tools<br/>Frida · Unicorn"]
+    end
+  end
+
+  subgraph OS["③ Real Android system"]
+    direction LR
+    O1["system_server<br/>PMS · AMS · ATMS"]
+    O2["Binder<br/>servicemanager"]
+    O3["ART · linker · libc"]
+    O4["Linux kernel<br/>seccomp · procfs · SELinux · uid"]
+  end
+
+  APP --> SANDBOX --> OS
+```
 
 ## AI agent advantages
 
@@ -110,8 +166,16 @@ IP proxying is fine-grained down to the device: you can assign each virtual devi
 4. **Remote control** — forward control commands or automation scripts through a relay server to operate apps inside the sandbox remotely.
 5. **Reverse engineering** — on non-rooted phones, load frida-gadget.so through the engine for hook analysis or script injection.
 
+## Ecosystem support
+
+The project ships with a complete PC workbench: it links PC and phone remotely, lets you observe the phone screen and dispatch tasks in real time, and supports mass operations across hundreds or even thousands of devices. It also provides task publishing and virtual-device rental, connecting idle device resources with task demand.
+
+For remote debugging and development, the project provides a full-featured remote CLI tool. Developers can connect their favorite LLM clients directly to the remote device executor to inspect logcat, diagnose crashes, install/uninstall APKs, hot-update native libraries (so), and more — efficiently and intelligently.
+
+<p align="center"><img src="docs/pc-workbench.png" alt="SanBuff PC workbench" width="720"></p>
+
 ## Notes
 
-- The free edition of the engine SDK can be used freely; it currently supports Android 10 only and keeps multi-instance (multi-open) as the sole feature.
-- For newer Android versions, or for add-ons such as Frida debugging and device-fingerprint editing, contact us on WeChat: `sanxiao922`.
-- Follow our WeChat official account for updates: 三言说两语.
+- Basic multi-instance (multi-open) features are permanently free; advanced features are customizable.
+- The core engine supports secondary development and end-to-end device-and-cloud project customization.
+- Follow our WeChat official account 「三言说两语」 for updates; for business cooperation, contact us on WeChat: `sanxiao922`.

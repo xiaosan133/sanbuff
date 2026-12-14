@@ -2,11 +2,16 @@
 <!-- 设置：自绘标题行（主题已去掉 ActionBar） + 一组可点行（图标 + 标题 + 右侧 chevron）。
      行内容仍是原来的五个 id（Java 侧只 setText / setOnClickListener，不动）。
      行底只给波纹、不铺色，行与行之间用 1dp 分隔线隔开。 -->
-<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+<ScrollView xmlns:android="http://schemas.android.com/apk/res/android"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
-    android:orientation="vertical"
-    android:background="@color/vdesk_bg">
+    android:background="@color/vdesk_bg"
+    android:fillViewport="true">
+
+    <LinearLayout
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:orientation="vertical">
 
     <TextView
         style="@style/VDesk.PageTitle"
@@ -16,6 +21,57 @@
         android:paddingLeft="@dimen/sp_4"
         android:paddingRight="@dimen/sp_4"
         android:text="设置" />
+
+    <TextView
+        android:id="@+id/rowAccount"
+        style="@style/VDesk.Row"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:drawableLeft="@drawable/ic_row_account"
+        android:drawableRight="@drawable/ic_chevron"
+        android:text="登录 / 注册"
+        android:textColor="@color/vdesk_text"
+        android:textSize="15sp" />
+
+    <View
+        android:layout_width="match_parent"
+        android:layout_height="@dimen/stroke_hairline"
+        android:layout_marginLeft="@dimen/sp_4"
+        android:background="@color/vdesk_divider" />
+
+    <TextView
+        android:id="@+id/rowName"
+        style="@style/VDesk.Row"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:drawableLeft="@drawable/ic_row_account"
+        android:drawableRight="@drawable/ic_chevron"
+        android:text="设备名"
+        android:textColor="@color/vdesk_text"
+        android:textSize="15sp" />
+
+    <View
+        android:layout_width="match_parent"
+        android:layout_height="@dimen/stroke_hairline"
+        android:layout_marginLeft="@dimen/sp_4"
+        android:background="@color/vdesk_divider" />
+
+    <TextView
+        android:id="@+id/rowAuto"
+        style="@style/VDesk.Row"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:drawableLeft="@drawable/ic_row_model"
+        android:drawableRight="@drawable/ic_chevron"
+        android:text="任务自动执行"
+        android:textColor="@color/vdesk_text"
+        android:textSize="15sp" />
+
+    <View
+        android:layout_width="match_parent"
+        android:layout_height="@dimen/stroke_hairline"
+        android:layout_marginLeft="@dimen/sp_4"
+        android:background="@color/vdesk_divider" />
 
     <TextView
         android:id="@+id/rowSpace"
@@ -86,6 +142,57 @@
         android:background="@color/vdesk_divider" />
 
     <TextView
+        android:id="@+id/rowModel"
+        style="@style/VDesk.Row"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:drawableLeft="@drawable/ic_row_model"
+        android:drawableRight="@drawable/ic_chevron"
+        android:text="模型配置"
+        android:textColor="@color/vdesk_text"
+        android:textSize="15sp" />
+
+    <View
+        android:layout_width="match_parent"
+        android:layout_height="@dimen/stroke_hairline"
+        android:layout_marginLeft="@dimen/sp_4"
+        android:background="@color/vdesk_divider" />
+
+    <TextView
+        android:id="@+id/rowPlugins"
+        style="@style/VDesk.Row"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:drawableLeft="@drawable/ic_row_model"
+        android:drawableRight="@drawable/ic_chevron"
+        android:text="插件"
+        android:textColor="@color/vdesk_text"
+        android:textSize="15sp" />
+
+    <View
+        android:layout_width="match_parent"
+        android:layout_height="@dimen/stroke_hairline"
+        android:layout_marginLeft="@dimen/sp_4"
+        android:background="@color/vdesk_divider" />
+
+    <TextView
+        android:id="@+id/rowTaskSquare"
+        style="@style/VDesk.Row"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:drawableLeft="@drawable/ic_row_model"
+        android:drawableRight="@drawable/ic_chevron"
+        android:text="任务广场"
+        android:textColor="@color/vdesk_text"
+        android:textSize="15sp" />
+
+    <View
+        android:layout_width="match_parent"
+        android:layout_height="@dimen/stroke_hairline"
+        android:layout_marginLeft="@dimen/sp_4"
+        android:background="@color/vdesk_divider" />
+
+    <TextView
         android:id="@+id/rowAbout"
         style="@style/VDesk.Row"
         android:layout_width="match_parent"
@@ -95,4 +202,5 @@
         android:text="关于"
         android:textColor="@color/vdesk_text"
         android:textSize="15sp" />
-</LinearLayout>
+    </LinearLayout>
+</ScrollView>

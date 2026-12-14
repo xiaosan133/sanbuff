@@ -1,0 +1,52 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:orientation="vertical"
+    android:background="@color/vdesk_bg">
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="@dimen/header_height"
+        android:orientation="horizontal"
+        android:gravity="center_vertical"
+        android:paddingLeft="@dimen/sp_4"
+        android:paddingRight="@dimen/sp_3">
+
+        <TextView
+            style="@style/VDesk.PageTitle"
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_weight="1"
+            android:text="插件" />
+    </LinearLayout>
+
+    <TextView
+        android:id="@+id/tvBalance"
+        style="@style/VDesk.SectionNote"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:paddingLeft="@dimen/sp_4"
+        android:paddingRight="@dimen/sp_4"
+        android:paddingBottom="@dimen/sp_2"
+        android:text="积分：--" />
+
+    <TextView
+        style="@style/VDesk.SectionNote"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:paddingLeft="@dimen/sp_4"
+        android:paddingRight="@dimen/sp_4"
+        android:paddingBottom="@dimen/sp_3"
+        android:text="下载需登录；每次下载都会扣积分。APK 类插件会自动打开安装器，装好后请打开一次插件入口" />
+
+    <ListView
+        android:id="@+id/list"
+        android:layout_width="match_parent"
+        android:layout_height="0dp"
+        android:layout_weight="1"
+        android:divider="@color/vdesk_divider"
+        android:dividerHeight="@dimen/stroke_hairline"
+        android:scrollbars="none"
+        android:listSelector="@color/vdesk_transparent" />
+</LinearLayout>
