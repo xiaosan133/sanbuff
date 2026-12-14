@@ -19,6 +19,7 @@ public final class VDeskApp extends com.sanbuff.virtual.VApp {
     protected void onHostMainProcess(Context ctx) {
         Context app = ctx.getApplicationContext();
         sApp = app;
+        AuthStore.ensureSource(app);
         com.sanbuff.ai.platform.TlsPins.init(app);
         migrateDomainCn(app);
         /* 首次启动缓存云端机型档案包（周期 7 天）；失败继续用本地缓存。 */

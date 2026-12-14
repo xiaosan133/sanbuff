@@ -79,6 +79,23 @@ public final class AuthStore {
         }
     }
 
+    private static final String DEFAULT_BASE = "https://www.sanbuff.cn/agent";
+    private static final String DEFAULT_RTC = "wss://www.sanbuff.cn/rtc/ws";
+
+    /** 首次启动确保有云端配置（缺文件才写默认，已有配置不动）。 */
+    public static synchronized void ensureSource(Context c) {
+        File f = new File(c.getFilesDir(), SOURCE_FILE);
+        if (f.isFile() && f.length() > 0) return;
+        try {
+            JSONObject o = new JSONObject();
+            o.put("baseUrl", DEFAULT_BASE);
+            o.put("token", "");
+            o.put("rtcSignal", DEFAULT_RTC);
+            writeFile(f, o.toString());
+        } catch (Throwable ignored) {
+        }
+    }
+
     /** files/agent_source.json 的 baseUrl；没配置返回 ""。 */
     public static String sourceBase(Context c) {
         try {
@@ -93,7 +110,14 @@ public final class AuthStore {
     public static boolean writeSourceToken(Context c, String token) {
         File f = new File(c.getFilesDir(), SOURCE_FILE);
         try {
-            JSONObject o = new JSONObject(readFile(f));
+            JSONObject o;
+            if (f.isFile() && f.length() > 0) {
+                o = new JSONObject(readFile(f));
+            } else {
+                o = new JSONObject();
+                o.put("baseUrl", DEFAULT_BASE);
+                o.put("rtcSignal", DEFAULT_RTC);
+            }
             o.put("token", token == null ? "" : token);
             writeFile(f, o.toString());
             return true;
