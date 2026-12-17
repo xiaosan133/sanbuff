@@ -20,3 +20,6 @@ tmp/
 
 # 打包临时文件
 build/
+
+# 本地凭据（勿入库）
+.github_token
