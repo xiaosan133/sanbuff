@@ -1,14 +1,21 @@
-# SanBuff
+# SanBuff — Android App Virtualization Sandbox & AI Agent SDK
 
 English | [简体中文](README.md)
 
-SanBuff is an on-device AI agent app built on a next-generation Android container virtualization engine. Its architecture is stealthy by nature: without any extra anti-detection patches, it passes the environment checks that mainstream detector apps and SDKs run against system-service hooking.
+[![GitHub stars](https://img.shields.io/github/stars/xiaosan133/sanbuff?style=flat-square&logo=github)](https://github.com/xiaosan133/sanbuff/stargazers)
+[![Android 10–16](https://img.shields.io/badge/Android-10--16-3ddc84?style=flat-square&logo=android)](https://www.sanbuff.cn)
+[![License](https://img.shields.io/badge/License-SanBuff-blue?style=flat-square)](LICENSE)
+[![Website](https://img.shields.io/badge/Website-sanbuff.cn-blue?style=flat-square)](https://www.sanbuff.cn)
+
+SanBuff is an on-device AI agent app and rootless multi-account sandbox SDK built on a next-generation Android app container virtualization engine. Its architecture is stealthy by nature: without any extra anti-detection patches, it passes the environment checks that mainstream detector apps and SDKs run against system-service hooking.
 In agent design, SanBuff makes full use of the low-level capabilities of its process sandbox. Built-in features — including in-app traffic capture — greatly improve the agent's execution efficiency and broaden what it can do, achieving results that ordinary on-device agents cannot reach even in principle.
 SanBuff also spoofs device fingerprints in both the app process and the WebView process, forming a highly self-consistent fingerprint spoofing system.
 
+Highlights: **Android app virtualization / process sandbox / rootless multi-account (app cloning)**, per-app data isolation, virtual devices with consistent **device & WebView fingerprints**, **anti-detection / environment-check resistance**, built-in **traffic capture with SSL pinning bypass**, **AI Agent / MCP / RPA skills**, Frida / hook debugging, location spoofing and per-device IP proxy, plus a PC workbench and remote CLI for device fleets.
+
 **Android compatibility: Android 10–16 supported.**
 
-<p align="center"><img src="docs/home.png" alt="SanBuff virtual desktop" width="280"></p>
+<p align="center"><img src="docs/home.png" alt="SanBuff Android virtualization sandbox virtual desktop" width="280"></p>
 
 ## Sandbox advantages
 
@@ -96,6 +103,19 @@ flowchart TB
   APP --> SANDBOX --> OS
 ```
 
+## SanBuff vs. traditional approaches
+
+| Capability | SanBuff | Classic VirtualApp-based sandboxes | Xposed / LSPosed modules |
+| --- | --- | --- | --- |
+| No root / no Xposed required | ✅ Native embedded engine | ✅ (some forks need customization) | ❌ Usually requires root or framework |
+| Device & WebView fingerprint alignment | ✅ Built-in on both sides | Needs custom work | Depends on modules |
+| Anti-detection / environment checks | ✅ Dozens of built-in measures; passes Momo / Hunter / Ruru | Needs custom patches | Easily detected |
+| Built-in AI agent / automation skills | ✅ | ❌ | ❌ |
+| Built-in traffic capture / SSL pinning bypass | ✅ | ❌ | Separate module required |
+| Android 10–16 support | ✅ | Varies by fork maintenance | Varies by framework version |
+
+> This table is for solution-selection reference only; capabilities of other projects are subject to their official docs.
+
 ## AI agent advantages
 
 ### 1. Deep low-level capability
@@ -174,9 +194,50 @@ For remote debugging and development, the project provides a full-featured remot
 
 <p align="center"><img src="docs/pc-workbench.png" alt="SanBuff PC workbench" width="720"></p>
 
+## Quick start
+
+Requires Android SDK (default `~/android-sdk`; override `SDK` in `Makefile`), `build-tools/34.0.0` and `platforms/android-34`:
+
+```sh
+make                         # builds unsigned.apk / vdesk-signed.apk
+adb install -r vdesk-signed.apk
+```
+
+Prebuilt engine SDKs live in `sdk/arm64-v8a/` (`libnative.so`, `libvhost.so`, etc.). Native and server sources are not included in this repository — contact the author for rebuilding or secondary development.
+
+## FAQ
+
+**Does SanBuff require root, Xposed or LSPosed?**
+No. SanBuff runs as a process sandbox engine on regular non-rooted phones and supports Android 10–16.
+
+**How is it different from VirtualApp / VirtualXposed?**
+SanBuff is a modern Android 10–16 virtualization sandbox with built-in device/WebView fingerprint consistency, anti-detection, traffic capture and an AI agent; classic VirtualApp forks target older Android baselines and require integrating fingerprinting, anti-detection and automation separately.
+
+**Does it pass environment detection such as Momo, Hunter or Ruru?**
+Yes. Built-in anti-detection measures pass mainstream detectors including Momo, Hunter and Ruru (see screenshots above).
+
+**Does it support rootless multi-account / app cloning / location spoofing / IP proxy?**
+Yes. 10 virtual devices are preset and extensible; each virtual device has isolated app data and can configure its own fingerprint, location and per-device proxy IP.
+
+**Is WebView fingerprinting consistent with the app?**
+Yes. SanBuff brings the WebView renderer into the sandbox and supports JS injection and (custom builds) native hooking modes.
+
+**Can it capture HTTPS traffic and bypass SSL pinning?**
+Yes. Built-in HTTPS capture supports bypassing SSL pinning for most apps, over HTTP/1 and HTTP/2.
+
+**How do I build or integrate the SDK?**
+See Quick start above; Java-layer integration is a single function call, and basic multi-account features are free forever.
+
+## Keywords
+
+Android virtualization / app sandbox / app cloning / multi-account / rootless / data isolation / virtual device / device fingerprint spoofing / WebView fingerprint / anti-detection / environment detection / location spoofing / IP proxy / traffic capture / SSL pinning bypass / automation / RPA / AI agent / MCP / Frida / hook / reverse engineering / Android 10–16
+
+Android 虚拟化 / 安卓沙盒 / 应用多开 / 应用分身 / 免 root 多开 / 数据隔离 / 虚拟设备 / 设备指纹 / WebView 指纹 / 环境检测 / 反检测 / 虚拟定位 / IP 代理 / 抓包 / 自动化 / RPA / AI Agent / MCP / Frida / 逆向分析 / Android 10–16
+
 ## Notes
 
 - Basic multi-instance (multi-open) features are permanently free; advanced features are customizable.
 - The core engine supports secondary development and end-to-end device-and-cloud project customization.
+- License: see [LICENSE](LICENSE).
 - Follow our WeChat official account 「三言说两语」 for updates; for business cooperation, contact us on WeChat: `sanxiao922`.
 - Official website: https://www.sanbuff.cn

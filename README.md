@@ -1,14 +1,21 @@
-# SanBuff
+# SanBuff — Android 应用虚拟化沙盒与 AI Agent SDK
 
 [English](README.en.md) | 简体中文
 
-SanBuff 是基于新一代 Android 应用容器虚拟化引擎打造的安卓端AI agent应用，项目具有天然的高隐蔽特性，在不额外增加反检测补丁的情况下，即可有效通过主流检测 App/SDK 针对系统服务 hook 的环境检测热点。
-在智能体设计方面，SanBuff 充分利用进程沙盒的底层能力，内置了包括app抓包在内的一系列独特功能，大大提升了agent的任务执行效率和能力边界，实现了普通手机端agent从原理上就无法达成的智能效果。
-另外，SanBuff还通过对app进程和webview进程的设备指纹进行双重伪造，形成了一套高度自洽的设备指纹伪造系统。
+[![GitHub stars](https://img.shields.io/github/stars/xiaosan133/sanbuff?style=flat-square&logo=github)](https://github.com/xiaosan133/sanbuff/stargazers)
+[![Android 10–16](https://img.shields.io/badge/Android-10--16-3ddc84?style=flat-square&logo=android)](https://www.sanbuff.cn)
+[![License](https://img.shields.io/badge/License-SanBuff-blue?style=flat-square)](LICENSE)
+[![Website](https://img.shields.io/badge/Website-sanbuff.cn-blue?style=flat-square)](https://www.sanbuff.cn)
+
+SanBuff 是基于新一代 Android 应用容器虚拟化引擎打造的安卓端 AI agent 应用与免 root 多开沙盒 SDK，项目具有天然的高隐蔽特性，在不额外增加反检测补丁的情况下，即可有效通过主流检测 App/SDK 针对系统服务 hook 的环境检测热点。
+在智能体设计方面，SanBuff 充分利用进程沙盒的底层能力，内置了包括 app 抓包在内的一系列独特功能，大大提升了 agent 的任务执行效率和能力边界，实现了普通手机端 agent 从原理上就无法达成的智能效果。
+另外，SanBuff 还通过对 app 进程和 WebView 进程的设备指纹进行双重伪造，形成了一套高度自洽的设备指纹伪造系统。
+
+核心能力涵盖：**Android 应用虚拟化 / 沙盒 / 免 root 多开（应用分身）**、App 数据隔离、虚拟设备与**设备指纹 / WebView 指纹**一致性、**环境检测对抗（anti-detection）**、内置抓包（绕过 SSL Pinning）、**AI Agent / MCP / RPA 自动化技能**、Frida / Hook 调试、虚拟定位与设备级 IP 代理，并支持 PC 工作台与远程 CLI 集群控制。
 
 **版本适配：已适配 Android 10–16。**
 
-<p align="center"><img src="docs/home.png" alt="SanBuff 虚拟桌面" width="280"></p>
+<p align="center"><img src="docs/home.png" alt="SanBuff Android 虚拟化沙盒虚拟桌面 / Android virtualization sandbox virtual desktop" width="280"></p>
 
 ## 沙盒优势
 
@@ -96,7 +103,20 @@ flowchart TB
   APP --> SANDBOX --> OS
 ```
 
-## AI agent优执
+## 对比：SanBuff 与传统方案
+
+| 能力 | SanBuff | 传统 VirtualApp 系沙盒 | Xposed / LSPosed 方案 |
+| --- | --- | --- | --- |
+| 免 root / 免 Xposed | ✅ 原生内嵌引擎 | ✅（部分 fork 需定制） | ❌ 通常需要 root 或框架 |
+| 设备指纹 / WebView 指纹对齐 | ✅ 内置双端伪造 | 需自行实现 | 依赖模块 |
+| 环境检测对抗 | ✅ 内置数十项，通过 Momo / Hunter / Ruru | 需自行补丁 | 易被检测 |
+| 内置 AI Agent / 自动化 skill | ✅ | ❌ | ❌ |
+| 内置抓包 / SSL Pinning 绕过 | ✅ | ❌ | 需另装模块 |
+| Android 10–16 适配 | ✅ | 视 fork 维护情况而定 | 视框架版本而定 |
+
+> 对比仅作方案选型参考，其他项目能力以其官方说明为准。
+
+## AI agent优势
 
 ### 1. 底层能力强
 SanBuff的agent进驻到应用进程内，天然就拥有更底层的信息收集能力。
@@ -174,9 +194,50 @@ SanBuff 不仅通过对底层内存数据的覆写、相关系统务服的拦截
 
 <p align="center"><img src="docs/pc-workbench.png" alt="SanBuff PC 工作台" width="720"></p>
 
+## 快速构建
+
+依赖 Android SDK（默认路径 `~/android-sdk`，可在 `Makefile` 中修改 `SDK`）、`build-tools/34.0.0` 与 `platforms/android-34`：
+
+```sh
+make                         # 生成 unsigned.apk / vdesk-signed.apk
+adb install -r vdesk-signed.apk
+```
+
+预编译引擎 SDK 位于 `sdk/arm64-v8a/`（`libnative.so`、`libvhost.so` 等）；本仓库不含 native 与服务端源码，需要重新构建或二次开发请联系作者。
+
+## 常见问题（FAQ）
+
+**SanBuff 需要 root、Xposed 或 LSPosed 吗？**
+不需要。SanBuff 以进程沙盒引擎接入普通未 root 手机，支持 Android 10–16。
+
+**和 VirtualApp、VirtualXposed 有什么区别？**
+SanBuff 是面向 Android 10–16 的现代虚拟化沙盒，原生内置设备 / WebView 指纹一致性、环境检测对抗、内置抓包与 AI agent；传统 VirtualApp fork 多基于较老系统版本，指纹、反检测和 agent 需要自行集成。
+
+**能应对 Momo、Hunter、Ruru 等环境检测吗？**
+可以。项目已内置数十项反检测手段，并通过 Momo、Hunter、Ruru 等主流检测工具的环境检测（见上方截图）。
+
+**支持免 root 多开 / 应用分身 / 虚拟定位 / IP 代理吗？**
+支持。内置 10 个虚拟设备并可扩展，每个虚拟设备数据隔离，可独立配置设备指纹、定位与设备级代理 IP。
+
+**WebView 的指纹和 App 一致吗？**
+一致。SanBuff 将 WebView 渲染进程纳入沙盒体系，支持 JS 注入与（定制版）native hook 两种 WebView 指纹模式。
+
+**可以抓包绕过 SSL Pinning 吗？**
+内置 HTTPS 抓包支持绕过大多数应用的 SSL Pinning，支持 HTTP/1 与 HTTP/2。
+
+**怎么构建 / 接入 SDK？**
+见上方「快速构建」；Java 层接入只需一个函数调用，基础多开功能永久免费。
+
+## 关键词
+
+Android 虚拟化 / 安卓沙盒 / 应用多开 / 应用分身 / 免 root 多开 / 数据隔离 / 虚拟设备 / 设备指纹 / WebView 指纹 / 环境检测 / 反检测 / 虚拟定位 / IP 代理 / 抓包 / SSL Pinning / 自动化 / RPA / AI Agent / MCP / Frida / Hook / 逆向分析 / Android 10–16
+
+Android virtualization / app sandbox / app cloning / multi-account / rootless / device fingerprint spoofing / WebView fingerprint / anti-detection / environment detection / traffic capture / SSL pinning bypass / automation / RPA / AI agent / MCP / Frida / reverse engineering / Android 10–16
+
 ## 说明
 
 - 基础多开功能永久免费，增值功能支持定制；
 - 核心引擎支持二次开发，支持项目端云一体定制；
+- 授权与许可见 [LICENSE](LICENSE)；
 - 项目动态请关注微信公众号：三言说两语，商务合作请联系微信 `sanxiao922`；
 - 官网：https://www.sanbuff.cn
