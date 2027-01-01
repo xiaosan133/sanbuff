@@ -36,6 +36,15 @@
             android:visibility="gone" />
 
         <Button
+            android:id="@+id/rent"
+            style="@style/VDesk.ButtonOutline"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginLeft="@dimen/sp_2"
+            android:minHeight="30dp"
+            android:text="出租" />
+
+        <Button
             android:id="@+id/edit"
             style="@style/VDesk.ButtonOutline"
             android:layout_width="wrap_content"

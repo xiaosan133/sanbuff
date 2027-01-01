@@ -1,0 +1,108 @@
+<!doctype html>
+<html>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<title>地图选点</title>
+<style>
+  html, body { height: 100%; margin: 0; background: #12141C; }
+  #map { position: absolute; left: 0; right: 0; top: 0; bottom: 64px; }
+  #bar {
+    position: absolute; left: 0; right: 0; bottom: 0; height: 64px;
+    display: flex; align-items: center; background: #1C1F2C; padding: 0 12px;
+    font: 13px/1.2 sans-serif; color: #939AB0; gap: 12px;
+  }
+  #coord { flex: 1; font-size: 14px; color: #E9EBF3; }
+  #ok {
+    height: 40px; padding: 0 22px; border: 0; border-radius: 8px;
+    background: #6C8CFF; color: #fff; font-size: 15px;
+  }
+</style>
+<!-- 高德 JS API v1.4.15（Web 端 key）。失败时自动切 Leaflet + OSM。 -->
+<script src="https://webapi.amap.com/maps?v=1.4.15&key=9141f41fb758b8c68066589e03a9342a"
+        onerror="window.__amapFailed=true"></script>
+</head>
+<body>
+<div id="map"></div>
+<div id="bar">
+  <div id="coord">—</div>
+  <button id="ok">确定</button>
+</div>
+<script>
+(function () {
+  var q = {};
+  location.search.replace(/[?&]([^=&]+)=([^&]*)/g, function (_, k, v) {
+    q[decodeURIComponent(k)] = decodeURIComponent(v);
+  });
+  var lat = parseFloat(q.lat), lng = parseFloat(q.lng);
+  if (!isFinite(lat) || !isFinite(lng)) { lat = 39.908692; lng = 116.397477; }
+  var pickLat = lat, pickLng = lng;
+  var fallbackStarted = false, amapReady = false;
+
+  function update() {
+    document.getElementById('coord').textContent =
+      pickLat.toFixed(6) + ', ' + pickLng.toFixed(6);
+  }
+
+  function clearMap() {
+    var el = document.getElementById('map');
+    el.innerHTML = '';
+  }
+
+  function fallback(reason) {
+    if (fallbackStarted) return;
+    fallbackStarted = true;
+    clearMap();
+    document.getElementById('coord').textContent = '高德不可用（' + reason + '），改用 OSM';
+    var css = document.createElement('link');
+    css.rel = 'stylesheet';
+    css.href = 'https://unpkg.com/leaflet@1.9.4/dist/leaflet.css';
+    document.head.appendChild(css);
+    var sc = document.createElement('script');
+    sc.src = 'https://unpkg.com/leaflet@1.9.4/dist/leaflet.js';
+    sc.onload = function () {
+      var map = L.map('map', { zoomControl: false }).setView([pickLat, pickLng], 16);
+      L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png',
+        { maxZoom: 19, attribution: '© OpenStreetMap' }).addTo(map);
+      var mk = L.marker([pickLat, pickLng]).addTo(map);
+      map.on('click', function (e) {
+        pickLat = e.latlng.lat; pickLng = e.latlng.lng;
+        mk.setLatLng([pickLat, pickLng]);
+        update();
+      });
+      update();
+    };
+    sc.onerror = function () {
+      document.getElementById('coord').textContent = '地图脚本加载失败（检查网络）';
+    };
+    document.body.appendChild(sc);
+  }
+
+  function initAmap() {
+    var map = new AMap.Map('map', { zoom: 16, center: [pickLng, pickLat] });
+    var marker = new AMap.Marker({ position: [pickLng, pickLat], map: map });
+    map.on('click', function (e) {
+      pickLng = e.lnglat.getLng();
+      pickLat = e.lnglat.getLat();
+      marker.setPosition([pickLng, pickLat]);
+      update();
+    });
+    map.on('complete', function () { amapReady = true; });
+    update();
+    /* AMap 对象存在但瓦片/鉴权失败时，5s 内没 complete 就切 OSM */
+    setTimeout(function () { if (!amapReady) fallback('加载超时'); }, 5000);
+  }
+
+  document.getElementById('ok').addEventListener('click', function () {
+    if (window.VDeskPicker) {
+      VDeskPicker.pick(pickLat.toFixed(6), pickLng.toFixed(6));
+    }
+  });
+
+  update();
+  if (window.__amapFailed || !window.AMap) fallback('脚本未加载');
+  else initAmap();
+})();
+</script>
+</body>
+</html>

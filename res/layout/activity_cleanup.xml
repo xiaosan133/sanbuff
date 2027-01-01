@@ -1,0 +1,96 @@
+<?xml version="1.0" encoding="utf-8"?>
+<ScrollView xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:background="@drawable/bg_page"
+    android:fillViewport="true"
+    android:scrollbars="none">
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:orientation="vertical"
+        android:paddingBottom="@dimen/sp_6">
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="@dimen/header_height"
+            android:gravity="center_vertical"
+            android:orientation="horizontal"
+            android:paddingLeft="@dimen/sp_4"
+            android:paddingRight="@dimen/sp_3">
+
+            <TextView
+                style="@style/VDesk.PageTitle"
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_weight="1"
+                android:text="清理缓存" />
+        </LinearLayout>
+
+        <TextView
+            style="@style/VDesk.SectionNote"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:paddingLeft="@dimen/sp_4"
+            android:paddingRight="@dimen/sp_4"
+            android:paddingBottom="@dimen/sp_3"
+            android:text="手动清理临时文件、产物文件或虚拟应用数据；清理后不可恢复。" />
+
+        <LinearLayout style="@style/VDesk.Card"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginLeft="@dimen/sp_4"
+            android:layout_marginRight="@dimen/sp_4"
+            android:paddingTop="2dp"
+            android:paddingBottom="2dp">
+
+            <TextView
+                android:id="@+id/rowCleanTmp"
+                style="@style/VDesk.Row"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:drawableLeft="@drawable/ic_row_clean"
+                android:drawableRight="@drawable/ic_chevron"
+                android:text="临时文件"
+                android:textColor="@color/vdesk_text"
+                android:textSize="16sp" />
+
+            <View
+                android:layout_width="match_parent"
+                android:layout_height="@dimen/stroke_hairline"
+                android:layout_marginLeft="60dp"
+                android:background="@color/vdesk_divider" />
+
+            <TextView
+                android:id="@+id/rowCleanOut"
+                style="@style/VDesk.Row"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:drawableLeft="@drawable/ic_row_artifact"
+                android:drawableRight="@drawable/ic_chevron"
+                android:text="产物"
+                android:textColor="@color/vdesk_text"
+                android:textSize="16sp" />
+        </LinearLayout>
+
+        <TextView
+            style="@style/VDesk.SectionLabel"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="@dimen/sp_4"
+            android:paddingLeft="@dimen/sp_6"
+            android:paddingBottom="@dimen/sp_2"
+            android:text="应用（点击后选择设备清理虚拟应用数据）" />
+
+        <LinearLayout
+            android:id="@+id/cleanAppList"
+            style="@style/VDesk.Card"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginLeft="@dimen/sp_4"
+            android:layout_marginRight="@dimen/sp_4"
+            android:paddingTop="2dp"
+            android:paddingBottom="2dp" />
+    </LinearLayout>
+</ScrollView>

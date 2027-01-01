@@ -1,0 +1,9 @@
+{
+  "url": "https://www.zhihu.com",
+  "aliases": ["zhihu", "知乎"],
+  "keywords": ["知乎", "zhihu"],
+  "requiresLogin": true,
+  "skills": ["zhihu_search", "zhihu_open_question", "zhihu_answer", "zhihu_publish"],
+  "notes": "桌面版；搜索页 /search?q=<关键词>；回答问题先用 zhihu_answer 写入再 zhihu_publish",
+  "version": 1
+}

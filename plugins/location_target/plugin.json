@@ -1,0 +1,14 @@
+{
+  "name": "模拟位置",
+  "version": "1.2.3",
+  "placements": [
+    "app_settings"
+  ],
+  "tools": [],
+  "runtime": [
+    "target"
+  ],
+  "icon": "icon.png",
+  "ui": "ui/index.html",
+  "docs": "模拟位置（target 进程 Lua 插件）：在「应用设置」开启本插件（每应用一个开关）后，目标应用调用 ILocationManager.getLastLocation 时返回设定的经纬度。点击桌面「模拟位置」图标打开个性化设置页，通过内嵌地图（高德地图）点选或输入坐标；保存后重启目标应用生效。"
+}

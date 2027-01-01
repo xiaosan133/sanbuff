@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- 虚拟设备修改页：自洽参数只读摘要 + 代理（默认不启用）。 -->
+<!-- 虚拟设备修改页：自洽参数只读摘要 + 插件表单。 -->
 <ScrollView xmlns:android="http://schemas.android.com/apk/res/android"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
@@ -35,7 +35,7 @@
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:layout_marginTop="@dimen/sp_1"
-            android:text="以上为档案自洽参数，只读；下面代理可修改。" />
+            android:text="以上为档案自洽参数，只读。" />
 
         <TextView
             style="@style/VDesk.ItemTitle"
@@ -62,56 +62,12 @@
             android:layout_marginTop="@dimen/sp_1"
             android:text="需在「应用设置 → WebView 指纹」开启后才生效（每应用一份）。" />
 
-        <TextView
-            style="@style/VDesk.ItemTitle"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="@dimen/sp_6"
-            android:text="代理" />
-
-        <Switch
-            android:id="@+id/swProxy"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="@dimen/sp_1"
-            android:text="启用代理（默认不启用）"
-            android:textSize="14sp" />
-
-        <TextView
-            android:id="@+id/proxyNote"
-            style="@style/VDesk.SectionNote"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="@dimen/sp_1"
-            android:text="HTTP 代理；填写 IP/主机与端口。" />
-
         <LinearLayout
+            android:id="@+id/pluginForms"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_marginTop="@dimen/sp_2"
-            android:orientation="horizontal">
-
-            <EditText
-                android:id="@+id/proxyHost"
-                style="@style/VDesk.Input"
-                android:layout_width="0dp"
-                android:layout_height="wrap_content"
-                android:layout_marginRight="@dimen/sp_2"
-                android:layout_weight="2"
-                android:hint="代理 IP / 主机"
-                android:inputType="text"
-                android:maxLines="1" />
-
-            <EditText
-                android:id="@+id/proxyPort"
-                style="@style/VDesk.Input"
-                android:layout_width="0dp"
-                android:layout_height="wrap_content"
-                android:layout_weight="1"
-                android:hint="端口"
-                android:inputType="number"
-                android:maxLines="1" />
-        </LinearLayout>
+            android:layout_marginTop="@dimen/sp_4"
+            android:orientation="vertical" />
 
         <Button
             android:id="@+id/btnSave"

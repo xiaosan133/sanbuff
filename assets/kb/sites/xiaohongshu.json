@@ -1,0 +1,9 @@
+{
+  "url": "https://www.xiaohongshu.com",
+  "aliases": ["xhs", "xiaohongshu", "小红书"],
+  "keywords": ["小红书"],
+  "requiresLogin": true,
+  "skills": [],
+  "notes": "笔记详情页滚动加载；搜索 /search_result?keyword=<关键词>",
+  "version": 1
+}

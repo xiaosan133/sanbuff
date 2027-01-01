@@ -4,13 +4,20 @@
 <resources>
     <!-- 层级：窗口底 → 卡片/行 → 按下/选中 -->
     <color name="vdesk_bg">#FF12141C</color>
-    <color name="vdesk_surface">#FF1C1F2C</color>
-    <color name="vdesk_surface_hi">#FF262B3D</color>
+    <color name="vdesk_bg_end">#FF0A0D15</color>
+    <color name="vdesk_surface">#FF1A1F2E</color>
+    <color name="vdesk_surface_soft">#FF151A28</color>
+    <color name="vdesk_surface_hi">#FF262D42</color>
+    <color name="vdesk_card_stroke">#1FFFFFFF</color>
 
-    <!-- 品牌/强调色（与启动页同一族的冷色） -->
+    <!-- 品牌/强调色（与官网同一族的冷色） -->
     <color name="vdesk_accent">#FF6C8CFF</color>
+    <color name="vdesk_accent2">#FF8B7CFF</color>
     <color name="vdesk_accent_soft">#336C8CFF</color>
     <color name="vdesk_accent_press">#556C8CFF</color>
+    <color name="vdesk_cyan">#FF5EEAD4</color>
+    <color name="vdesk_warn">#FFF5B955</color>
+    <color name="vdesk_icon_badge">#1F6C8CFF</color>
 
     <!-- 文字 -->
     <color name="vdesk_text">#FFE9EBF3</color>
@@ -24,9 +31,6 @@
 
     <!-- 状态色 -->
     <color name="vdesk_ok">#FF4CC38A</color>
-
-    <!-- 首屏（跳目标应用的过渡页）背景：与启动页同一档深色 -->
-    <color name="vdesk_launch_bg">#FF161823</color>
 
     <!-- 启动器图标背景（自适应图标要求前景/背景分开给） -->
     <color name="launcher_bg">#FF161823</color>

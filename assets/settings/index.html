@@ -1,0 +1,617 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Cache-Control" content="no-store">
+<title>设置 · 手机</title>
+<style>
+  :root {
+    color-scheme: dark;
+    --bg: #0b0f16; --panel: #0a111e; --input: rgba(7, 11, 22, .75);
+    --line: rgba(148, 163, 184, .16); --line-2: rgba(148, 163, 184, .30);
+    --text: #eaf0fb; --muted: #94a3b8; --dim: #7d8b9c;
+    --cyan: #22d3ee; --active: #67e8f9;
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--text);
+         font: 13px/1.5 system-ui, -apple-system, "Segoe UI", "PingFang SC", "Microsoft YaHei", sans-serif; }
+  .wrap { max-width: 720px; margin: 0 auto; padding: 20px 18px 32px; }
+  h1 { font-size: 16px; margin: 0 0 4px; }
+  .sub { color: var(--dim); font-size: 12px; margin: 0 0 16px; }
+  .card { background: var(--panel); border: 1px solid var(--line); border-radius: 12px;
+          padding: 16px 16px 18px; margin-bottom: 14px; }
+  .card h2 { margin: 0 0 12px; font-size: 13px; color: var(--active); font-weight: 600; }
+  .sub-h { margin: 14px 0 8px; font-size: 12px; color: var(--muted); font-weight: 600; }
+  .sub-h:first-of-type { margin-top: 0; }
+  .row { display: flex; flex-direction: column; gap: 6px; margin-bottom: 12px; }
+  .row label { font-size: 12px; color: var(--muted); }
+  .line { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; margin-bottom: 10px; }
+  .line > .k { font-size: 12px; color: var(--muted); min-width: 84px; }
+  .line > input[type=text], .line > input[type=number], .line > select { flex: 1; min-width: 120px; }
+  input[type=text], input[type=password], input[type=number], select {
+    width: 100%; background: var(--input); color: var(--text); border: 1px solid var(--line-2);
+    border-radius: 8px; padding: 9px 10px; font: inherit; outline: none;
+  }
+  input:focus, select:focus { border-color: var(--cyan); }
+  .switch { display: flex; align-items: flex-start; gap: 9px; margin: 4px 0 12px;
+            padding: 10px 12px; background: rgba(34, 211, 238, .05);
+            border: 1px solid rgba(34, 211, 238, .18); border-radius: 9px; }
+  .switch input { margin-top: 2px; }
+  .switch .t { font-size: 12.5px; color: var(--text); }
+  .switch .h { font-size: 11px; color: var(--dim); margin-top: 2px; display: block; }
+  .actions { display: flex; gap: 10px; flex-wrap: wrap; align-items: center; margin-top: 4px; }
+  button { background: linear-gradient(180deg, #3b82f6, #4f46e5); color: #fff; border: 0;
+           border-radius: 8px; padding: 7px 12px; font: inherit; cursor: pointer; }
+  button.ghost { background: rgba(148, 163, 184, .14); color: var(--text); }
+  button.danger { background: rgba(239, 68, 68, .2); color: #fca5a5; border: 1px solid rgba(239, 68, 68, .35); }
+  button.sm { padding: 6px 10px; font-size: 12px; }
+  button:disabled { opacity: .5; cursor: default; }
+  .status { margin-top: 8px; font-size: 12px; color: var(--muted); min-height: 16px; word-break: break-word; }
+  .status.ok { color: #7dd3a8; } .status.err { color: #ff8a80; }
+  .inline-status { font-size: 11.5px; color: var(--muted); }
+  .inline-status.ok { color: #7dd3a8; } .inline-status.err { color: #ff8a80; }
+  .list-item { padding: 9px 10px; border: 1px solid var(--line); border-radius: 9px;
+               margin-bottom: 8px; background: rgba(148, 163, 184, .04); }
+  .list-item .top { display: flex; gap: 8px; align-items: baseline; flex-wrap: wrap; }
+  .list-item .name { font-size: 12.5px; color: var(--text); font-weight: 600; }
+  .list-item .meta { font-size: 11px; color: var(--dim); }
+  .chips { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 7px; }
+  .chip { display: inline-flex; align-items: center; gap: 5px; font-size: 11.5px;
+          color: var(--muted); background: rgba(148, 163, 184, .08);
+          border: 1px solid var(--line); border-radius: 999px; padding: 3px 9px; cursor: pointer; }
+  .chip input { margin: 0; }
+  .hint { font-size: 11.5px; color: var(--dim); margin: 2px 0 8px; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>设置</h1>
+  <p class="sub">手机设置可在电脑端直接修改（经统一网关 token 鉴权）</p>
+
+  <div class="card" id="cardModel">
+    <h2>模型配置</h2>
+    <div class="row">
+      <label for="preset">预设模型</label>
+      <select id="preset"></select>
+    </div>
+    <div class="row">
+      <label for="baseUrl">接口地址（Base URL）</label>
+      <input id="baseUrl" type="text" placeholder="https://api.deepseek.com/v1" autocomplete="off">
+    </div>
+    <div class="row">
+      <label for="model">模型名称</label>
+      <input id="model" type="text" placeholder="deepseek-chat" autocomplete="off">
+    </div>
+    <div class="row">
+      <label for="apiKey">API Key</label>
+      <input id="apiKey" type="password" placeholder="sk-..." autocomplete="new-password">
+      <div class="hint" style="margin:0">key不会同步到服务器，请自行妥善保管。</div>
+    </div>
+    <label class="switch">
+      <input id="cloudAgent" type="checkbox">
+      <span>
+        <span class="t">启用云端 Agent</span>
+        <span class="h" id="cloudHint">登录账号即可使用云端模型，无需配置本地 API Key</span>
+      </span>
+    </label>
+    <div class="actions">
+      <button id="btnSave">保存</button>
+      <button id="btnValidate" class="ghost">验证 Key</button>
+    </div>
+    <div class="status" id="status"></div>
+  </div>
+
+  <div class="card" id="cardDevice">
+    <h2>设备</h2>
+    <div class="line">
+      <span class="k">设备名</span>
+      <input id="deviceName" type="text" placeholder="" autocomplete="off">
+      <button class="sm" id="btnDeviceName">保存</button>
+      <span class="inline-status" id="stDeviceName"></span>
+    </div>
+    <div class="hint" id="deviceNameHint">留空使用系统默认设备名</div>
+    <label class="switch">
+      <input id="autoTasks" type="checkbox">
+      <span>
+        <span class="t">任务自动执行</span>
+        <span class="h">开启后自动领取并执行云端任务</span>
+      </span>
+    </label>
+    <div class="line">
+      <span class="k">AI 助手显示模式</span>
+      <select id="displayMode">
+        <option value="normal">常规</option>
+        <option value="float">浮窗</option>
+        <option value="workbench">工作台</option>
+      </select>
+      <span class="inline-status" id="stDisplayMode"></span>
+    </div>
+    <div class="hint" id="floatHint"></div>
+  </div>
+
+  <div class="card" id="cardProfile">
+    <h2>虚拟设备</h2>
+    <div class="line">
+      <span class="k">生效档案</span>
+      <select id="profile"></select>
+      <button class="sm" id="btnProfile">切换</button>
+      <span class="inline-status" id="stProfile"></span>
+    </div>
+    <div class="hint">切换后数据区隔离生效；已运行的目标应用需重启。</div>
+  </div>
+
+  <div class="card" id="cardDebug">
+    <h2>应用与调试</h2>
+    <div class="sub-h">应用 WebView 指纹</div>
+    <div id="appList"></div>
+    <div class="status" id="stWebFp"></div>
+
+    <div class="sub-h">设备代理（当前设备 <span id="proxyProfile">-</span>）</div>
+    <div class="line">
+      <span class="k">启用代理</span>
+      <input id="proxyEnabled" type="checkbox">
+      <span class="k" style="min-width:0">主机</span>
+      <input id="proxyHost" type="text" placeholder="192.168.1.10" style="flex:1;min-width:110px">
+      <span class="k" style="min-width:0">端口</span>
+      <input id="proxyPort" type="number" placeholder="8080" style="max-width:90px">
+      <button class="sm" id="btnProxy">保存</button>
+    </div>
+    <div class="hint">需在「应用设置」启用「设备代理」插件，并重启目标应用生效。</div>
+    <div class="status" id="stProxy"></div>
+
+    <div class="sub-h">模拟位置（当前设备 <span id="locProfile">-</span>）</div>
+    <div class="line">
+      <span class="k">纬度</span>
+      <input id="locLat" type="text" placeholder="39.904200" style="flex:1;min-width:110px">
+      <span class="k" style="min-width:0">经度</span>
+      <input id="locLng" type="text" placeholder="116.407400" style="flex:1;min-width:110px">
+      <button class="sm" id="btnLocation">保存</button>
+    </div>
+    <div class="hint">需在「应用设置」启用「模拟位置」插件，并重启目标应用生效。两项留空可清除。</div>
+    <div class="status" id="stLocation"></div>
+  </div>
+
+  <div class="card" id="cardPlugins">
+    <h2>插件</h2>
+    <div class="sub-h">已安装插件（按应用启用）</div>
+    <div id="pluginList"></div>
+    <div class="status" id="stPlugins"></div>
+
+    <div class="sub-h">抓包 Hook 点（设备全局）</div>
+    <div id="hookList"></div>
+    <div class="hint">修改保存到 hooks.json，下次启动/重启目标应用生效。</div>
+    <div class="status" id="stHooks"></div>
+  </div>
+
+  <div class="card" id="cardClean">
+    <h2>清理</h2>
+    <div class="line">
+      <span class="k">临时文件</span>
+      <span id="tmpSize" class="inline-status">-</span>
+      <button class="sm danger" id="btnCleanTmp">清理</button>
+      <span class="inline-status" id="stCleanTmp"></span>
+    </div>
+    <div class="line">
+      <span class="k">产物</span>
+      <span id="outSize" class="inline-status">-</span>
+      <button class="sm danger" id="btnCleanOut">清理</button>
+      <span class="inline-status" id="stCleanOut"></span>
+    </div>
+  </div>
+</div>
+<script>
+(function () {
+  'use strict';
+  var BASE = location.pathname.endsWith('/') ? location.pathname : location.pathname + '/';
+  var $ = function (id) { return document.getElementById(id); };
+  var presets = [];
+  var loading = false;
+  var statusEl = $('status');
+
+  function setStatus(el, t, cls) {
+    if (!el) return;
+    el.textContent = t || '';
+    el.className = (el.className.indexOf('inline-status') >= 0 ? 'inline-status' : 'status')
+      + (cls ? ' ' + cls : '');
+  }
+  function postJson(path, body, done) {
+    fetch(BASE + path, {
+      method: 'POST',
+      credentials: 'same-origin',
+      headers: {'Content-Type': 'application/json'},
+      body: JSON.stringify(body || {})
+    }).then(function (r) {
+      return r.json().catch(function () { return {ok: false, error: 'HTTP ' + r.status}; });
+    }).then(function (o) {
+      done(o || {ok: false, error: '空响应'});
+    }).catch(function (e) {
+      done({ok: false, error: String(e && e.message || e)});
+    });
+  }
+  function fmtSize(n) {
+    n = Number(n) || 0;
+    if (n < 1024) return n + ' B';
+    if (n < 1048576) return (n / 1024).toFixed(1) + ' KB';
+    if (n < 1073741824) return (n / 1048576).toFixed(1) + ' MB';
+    return (n / 1073741824).toFixed(2) + ' GB';
+  }
+
+  /* ---------------- 模型配置 ---------------- */
+  function fillPresets(d) {
+    presets = d.presets || [];
+    var sel = $('preset');
+    sel.innerHTML = '';
+    presets.forEach(function (p, i) {
+      var o = document.createElement('option');
+      o.value = String(i);
+      o.textContent = p.label;
+      sel.appendChild(o);
+    });
+    var c = document.createElement('option');
+    c.value = 'custom';
+    c.textContent = '自定义';
+    sel.appendChild(c);
+    var curBase = d.baseUrl || '', curModel = d.model || '';
+    var selVal = 'custom';
+    presets.forEach(function (p, i) {
+      if (p.baseUrl === curBase && p.model === curModel) selVal = String(i);
+    });
+    sel.value = selVal;
+  }
+  $('preset').addEventListener('change', function () {
+    if (loading) return;
+    var v = $('preset').value;
+    if (v === 'custom') return;
+    var p = presets[parseInt(v, 10)];
+    if (p) { $('baseUrl').value = p.baseUrl; $('model').value = p.model; }
+  });
+  function applyModel(d) {
+    loading = true;
+    fillPresets(d);
+    $('baseUrl').value = d.baseUrl || '';
+    $('model').value = d.model || '';
+    $('apiKey').value = d.apiKey || '';
+    var logged = !!d.logged;
+    $('cloudAgent').checked = !!d.cloudAgent;
+    $('cloudAgent').disabled = !logged;
+    $('cloudHint').textContent = logged
+      ? '登录账号即可使用云端模型，无需配置本地 API Key'
+      : '请先在手机端登录账号后开启云端 Agent';
+    loading = false;
+  }
+  function loadModel() {
+    setStatus(statusEl, '加载中…');
+    fetch(BASE + 'api/model', {credentials: 'same-origin'})
+      .then(function (r) { if (!r.ok) throw new Error('HTTP ' + r.status); return r.json(); })
+      .then(function (d) {
+        if (!d.ok) throw new Error(d.error || '加载失败');
+        applyModel(d);
+        setStatus(statusEl, '');
+      })
+      .catch(function (e) { setStatus(statusEl, '加载失败：' + (e && e.message || e), 'err'); });
+  }
+  function collectModel() {
+    return {
+      baseUrl: $('baseUrl').value.trim(),
+      model: $('model').value.trim(),
+      apiKey: $('apiKey').value.trim(),
+      cloudAgent: $('cloudAgent').checked
+    };
+  }
+  $('btnSave').addEventListener('click', function () {
+    var d = collectModel();
+    if (!d.cloudAgent && (!d.baseUrl || !d.model || !d.apiKey)) {
+      setStatus(statusEl, '接口地址、模型名称、API Key 都不能为空', 'err');
+      return;
+    }
+    $('btnSave').disabled = true;
+    setStatus(statusEl, '保存中…');
+    postJson('api/model', d, function (o) {
+      $('btnSave').disabled = false;
+      if (!o.ok) { setStatus(statusEl, '保存失败：' + (o.error || ''), 'err'); return; }
+      if (o.model) applyModel(o.model);
+      if (o.cloudEnableOk === false) {
+        setStatus(statusEl, '已保存，但云端 Agent 开启失败：' + (o.cloudEnableError || ''), 'err');
+      } else {
+        setStatus(statusEl, '已保存' + (d.cloudAgent ? '（云端 Agent 已启用）' : ''), 'ok');
+      }
+    });
+  });
+  $('btnValidate').addEventListener('click', function () {
+    var d = collectModel();
+    if (!d.baseUrl || !d.model || !d.apiKey) {
+      setStatus(statusEl, '请先填写接口地址、模型名称和 API Key', 'err');
+      return;
+    }
+    $('btnValidate').disabled = true;
+    setStatus(statusEl, '正在验证 Key…');
+    postJson('api/model/validate', d, function (o) {
+      $('btnValidate').disabled = false;
+      if (o.ok) setStatus(statusEl, 'Key 验证通过', 'ok');
+      else setStatus(statusEl, 'Key 不可用：' + (o.result || o.error || ''), 'err');
+    });
+  });
+
+  /* ---------------- 总览与设备 ---------------- */
+  function applyDevice(d) {
+    $('deviceName').value = d.deviceName || '';
+    $('deviceName').placeholder = '默认：' + (d.defaultName || '');
+    $('deviceNameHint').textContent = '留空使用系统默认设备名（当前展示：' + (d.displayName || '') + '）';
+    $('autoTasks').checked = !!d.autoTasks;
+    var sel = $('displayMode');
+    sel.value = d.displayMode || 'workbench';
+    var floatOpt = sel.querySelector('option[value="float"]');
+    if (floatOpt) floatOpt.disabled = !d.floatAllowed;
+    $('floatHint').textContent = d.floatAllowed
+      ? '浮窗模式需要「显示在其他应用上层」权限（已授权）'
+      : '浮窗模式需要「显示在其他应用上层」权限，未授权时请先在手机端授权';
+  }
+  $('btnDeviceName').addEventListener('click', function () {
+    var st = $('stDeviceName');
+    setStatus(st, '保存中…');
+    postJson('api/device', {deviceName: $('deviceName').value.trim()}, function (o) {
+      if (!o.ok) { setStatus(st, '失败：' + (o.error || ''), 'err'); return; }
+      applyDevice(o.device || {});
+      setStatus(st, '已保存', 'ok');
+    });
+  });
+  $('autoTasks').addEventListener('change', function () {
+    var el = $('autoTasks');
+    var want = el.checked;
+    var st = $('stDeviceName');
+    postJson('api/device', {autoTasks: want}, function (o) {
+      if (!o.ok) {
+        el.checked = !want;
+        setStatus(st, '自动任务设置失败：' + (o.error || ''), 'err');
+        return;
+      }
+      applyDevice(o.device || {});
+      setStatus(st, want ? '任务自动执行已开启' : '任务自动执行已关闭', 'ok');
+    });
+  });
+  $('displayMode').addEventListener('change', function () {
+    var sel = $('displayMode');
+    var st = $('stDisplayMode');
+    var want = sel.value;
+    postJson('api/device', {displayMode: want}, function (o) {
+      if (!o.ok) {
+        setStatus(st, '切换失败：' + (o.error || ''), 'err');
+        loadOverview();
+        return;
+      }
+      applyDevice(o.device || {});
+      setStatus(st, '已切换为' + (o.device ? o.device.displayModeLabel : want), 'ok');
+    });
+  });
+
+  /* ---------------- 虚拟设备 ---------------- */
+  function applyProfiles(list) {
+    var sel = $('profile');
+    var cur = sel.value;
+    sel.innerHTML = '';
+    var active = '';
+    (list || []).forEach(function (p) {
+      var o = document.createElement('option');
+      o.value = p.id;
+      o.textContent = p.id + ' · ' + p.label + (p.active ? '（当前）' : '');
+      sel.appendChild(o);
+      if (p.active) active = p.id;
+    });
+    sel.value = active || cur;
+    $('proxyProfile').textContent = active || '-';
+    $('locProfile').textContent = active || '-';
+  }
+  $('btnProfile').addEventListener('click', function () {
+    var st = $('stProfile');
+    var id = $('profile').value;
+    if (!id) return;
+    setStatus(st, '切换中…');
+    postJson('api/profile', {id: id}, function (o) {
+      if (!o.ok) { setStatus(st, '切换失败：' + (o.error || ''), 'err'); return; }
+      applyProfiles(o.profiles || []);
+      applyProxy(o.proxy || {});
+      applyLocation(o.location || {});
+      setStatus(st, '已切换到 ' + id + '（目标应用需重启）', 'ok');
+    });
+  });
+
+  /* ---------------- 应用 WebView 指纹 ---------------- */
+  function applyApps(list) {
+    var box = $('appList');
+    box.innerHTML = '';
+    (list || []).forEach(function (a) {
+      var row = document.createElement('label');
+      row.className = 'chip';
+      var cb = document.createElement('input');
+      cb.type = 'checkbox';
+      cb.checked = !!a.webFp;
+      cb.addEventListener('change', function () {
+        var st = $('stWebFp');
+        setStatus(st, '保存中…');
+        postJson('api/app', {package: a.pkg, webFp: cb.checked}, function (o) {
+          if (!o.ok) {
+            cb.checked = !cb.checked;
+            setStatus(st, a.label + ' 保存失败：' + (o.error || ''), 'err');
+            return;
+          }
+          setStatus(st, a.label + ' WebView 指纹已' + (cb.checked ? '开启' : '关闭'), 'ok');
+        });
+      });
+      var t = document.createElement('span');
+      t.textContent = a.label + ' (' + a.pkg + ')';
+      row.appendChild(cb);
+      row.appendChild(t);
+      box.appendChild(row);
+    });
+    if (!(list || []).length) box.innerHTML = '<div class="hint">暂无已导入应用</div>';
+  }
+
+  /* ---------------- 设备代理 / 模拟位置 ---------------- */
+  function applyProxy(p) {
+    $('proxyEnabled').checked = !!p.enabled;
+    $('proxyHost').value = p.host || '';
+    $('proxyPort').value = p.port > 0 ? String(p.port) : '';
+  }
+  $('btnProxy').addEventListener('click', function () {
+    var st = $('stProxy');
+    var profile = $('profile').value;
+    var port = parseInt($('proxyPort').value, 10) || 0;
+    setStatus(st, '保存中…');
+    postJson('api/debug/proxy', {
+      profile: profile,
+      enabled: $('proxyEnabled').checked,
+      host: $('proxyHost').value.trim(),
+      port: port
+    }, function (o) {
+      if (!o.ok) { setStatus(st, '保存失败：' + (o.error || ''), 'err'); return; }
+      applyProxy(o.proxy || {});
+      setStatus(st, '已保存（重启目标应用生效）', 'ok');
+    });
+  });
+  function applyLocation(l) {
+    $('locLat').value = l.lat || '';
+    $('locLng').value = l.lng || '';
+  }
+  $('btnLocation').addEventListener('click', function () {
+    var st = $('stLocation');
+    var profile = $('profile').value;
+    setStatus(st, '保存中…');
+    postJson('api/debug/location', {
+      profile: profile,
+      lat: $('locLat').value.trim(),
+      lng: $('locLng').value.trim()
+    }, function (o) {
+      if (!o.ok) { setStatus(st, '保存失败：' + (o.error || ''), 'err'); return; }
+      applyLocation(o.location || {});
+      setStatus(st, '已保存（重启目标应用生效）', 'ok');
+    });
+  });
+
+  /* ---------------- 插件启用 / 抓包 Hook ---------------- */
+  function applyPlugins(list, apps) {
+    var box = $('pluginList');
+    box.innerHTML = '';
+    (list || []).forEach(function (p) {
+      var item = document.createElement('div');
+      item.className = 'list-item';
+      var top = document.createElement('div');
+      top.className = 'top';
+      var nm = document.createElement('span');
+      nm.className = 'name';
+      nm.textContent = p.name || p.id;
+      var meta = document.createElement('span');
+      meta.className = 'meta';
+      meta.textContent = (p.id ? p.id + ' · ' : '') + 'v' + (p.version || '?')
+        + (p.placements && p.placements.length ? ' · ' + p.placements.join('/') : '');
+      top.appendChild(nm);
+      top.appendChild(meta);
+      item.appendChild(top);
+      if (p.appSettings) {
+        var chips = document.createElement('div');
+        chips.className = 'chips';
+        (apps || []).forEach(function (a) {
+          var chip = document.createElement('label');
+          chip.className = 'chip';
+          var cb = document.createElement('input');
+          cb.type = 'checkbox';
+          cb.checked = !!(p.enabledApps && p.enabledApps[a.pkg]);
+          cb.addEventListener('change', function () {
+            var st = $('stPlugins');
+            setStatus(st, '保存中…');
+            postJson('api/plugin/enabled', {
+              plugin: p.id, app: a.pkg, enabled: cb.checked
+            }, function (o) {
+              if (!o.ok) {
+                cb.checked = !cb.checked;
+                setStatus(st, p.name + ' × ' + a.label + ' 保存失败：' + (o.error || ''), 'err');
+                return;
+              }
+              setStatus(st, p.name + ' 在 ' + a.label + ' 已' + (cb.checked ? '启用' : '停用'), 'ok');
+            });
+          });
+          var span = document.createElement('span');
+          span.textContent = a.label;
+          chip.appendChild(cb);
+          chip.appendChild(span);
+          chips.appendChild(chip);
+        });
+        item.appendChild(chips);
+      }
+      box.appendChild(item);
+    });
+    if (!(list || []).length) box.innerHTML = '<div class="hint">暂无已安装插件</div>';
+  }
+  function applyHooks(hooks) {
+    var box = $('hookList');
+    box.innerHTML = '';
+    (hooks || []).forEach(function (h) {
+      var chip = document.createElement('label');
+      chip.className = 'chip';
+      var cb = document.createElement('input');
+      cb.type = 'checkbox';
+      cb.checked = !!h.enabled;
+      cb.addEventListener('change', function () {
+        var st = $('stHooks');
+        setStatus(st, '保存中…');
+        postJson('api/capture/hooks', {kind: h.kind, enabled: cb.checked}, function (o) {
+          if (!o.ok) {
+            cb.checked = !cb.checked;
+            setStatus(st, h.kind + ' 保存失败：' + (o.error || ''), 'err');
+            return;
+          }
+          setStatus(st, h.kind + ' 已' + (cb.checked ? '开启' : '关闭'), 'ok');
+        });
+      });
+      var t = document.createElement('span');
+      t.textContent = h.kind + (h.symbol ? ' (' + h.symbol + ')' : '');
+      chip.appendChild(cb);
+      chip.appendChild(t);
+      box.appendChild(chip);
+    });
+    if (!(hooks || []).length) box.innerHTML = '<div class="hint">暂无 Hook 配置</div>';
+  }
+
+  /* ---------------- 清理 ---------------- */
+  function applyClean(c) {
+    $('tmpSize').textContent = fmtSize(c.tmpBytes);
+    $('outSize').textContent = fmtSize(c.outBytes) + ' · ' + (c.outFiles || 0) + ' 个文件';
+  }
+  function doClean(target, stId) {
+    var st = $(stId);
+    if (!confirm('确定清理' + (target === 'tmp' ? '临时文件' : '产物') + '？不可恢复。')) return;
+    setStatus(st, '清理中…');
+    postJson('api/clean', {target: target}, function (o) {
+      if (!o.ok) { setStatus(st, '清理失败：' + (o.error || ''), 'err'); return; }
+      if (o.clean) applyClean(o.clean);
+      setStatus(st, '已清理 ' + (o.removed || 0) + ' 项，释放 ' + fmtSize(o.freedBytes), 'ok');
+    });
+  }
+  $('btnCleanTmp').addEventListener('click', function () { doClean('tmp', 'stCleanTmp'); });
+  $('btnCleanOut').addEventListener('click', function () { doClean('out', 'stCleanOut'); });
+
+  function loadOverview() {
+    fetch(BASE + 'api/overview', {credentials: 'same-origin'})
+      .then(function (r) { if (!r.ok) throw new Error('HTTP ' + r.status); return r.json(); })
+      .then(function (d) {
+        if (!d.ok) throw new Error(d.error || '加载失败');
+        applyDevice(d.device || {});
+        applyProfiles(d.profiles || []);
+        applyApps(d.apps || []);
+        applyProxy(d.proxy || {});
+        applyLocation(d.location || {});
+        applyPlugins(d.plugins || [], d.apps || []);
+        applyHooks(d.hooks || []);
+        applyClean(d.clean || {});
+      })
+      .catch(function (e) {
+        setStatus($('stProfile'), '加载失败：' + (e && e.message || e), 'err');
+      });
+  }
+
+  loadModel();
+  loadOverview();
+})();
+</script>
+</body>
+</html>

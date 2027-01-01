@@ -17,7 +17,10 @@
             </item>
             <item>
                 <shape android:shape="rectangle">
-                    <solid android:color="@color/vdesk_accent" />
+                    <gradient
+                        android:angle="0"
+                        android:startColor="@color/vdesk_accent"
+                        android:endColor="@color/vdesk_accent2" />
                     <corners android:radius="@dimen/radius_bar" />
                 </shape>
             </item>

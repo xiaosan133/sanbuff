@@ -1,0 +1,60 @@
+{
+  "name": "ECJ 编译器",
+  "version": "1.0.0",
+  "runtime": ["host"],
+  "activation": "on_demand",
+  "dex": "EcjPlugin.dex",
+  "dex_class": "com.sanbuff.vdesk.plugin.ecj.EcjEngine",
+  "dex_resources": ["ecj-res.zip"],
+  "docs": "手机端 ECJ 3.26 Java 编译器（DEX 插件，主进程内加载）：只提供 Java 源码编译为 .class 的原子能力，不负责 dex 组装或插件打包。默认 bootclasspath 为插件自带的 android-boot.jar（Android API 34 存根 + LambdaMetafactory 存根），编译固定 -1.8 -proc:none。",
+  "tools": [
+    {
+      "name": "ecj.compile",
+      "expose": ["llm", "lua"],
+      "description": "用手机端 ECJ 编译 Java 源文件为 .class（Java 8，-proc:none）。参数：sources=必需的 .java 文件或目录路径数组（相对路径基于应用 files 目录）；out_dir=必需输出目录；classpath=可选 jar/目录路径数组；bootclasspath=可选（默认插件自带 android-boot.jar）；encoding=可选默认 UTF-8；options=可选额外 ECJ 参数数组。返回 {ok, out_dir, source_count, class_files, errors, warnings, diagnostics}。只做编译，不做后续 dex/打包。",
+      "input_schema": {
+        "type": "object",
+        "properties": {
+          "sources": {
+            "type": "array",
+            "items": {"type": "string"},
+            "description": ".java 文件或目录路径数组（相对路径基于应用 files 目录）"
+          },
+          "out_dir": {
+            "type": "string",
+            "description": "输出 .class 目录"
+          },
+          "classpath": {
+            "type": "array",
+            "items": {"type": "string"},
+            "description": "可选编译 classpath（jar/目录）"
+          },
+          "bootclasspath": {
+            "type": "array",
+            "items": {"type": "string"},
+            "description": "可选 bootclasspath，默认插件自带 android-boot.jar"
+          },
+          "encoding": {
+            "type": "string",
+            "description": "源码编码，默认 UTF-8"
+          },
+          "options": {
+            "type": "array",
+            "items": {"type": "string"},
+            "description": "可选额外 ECJ 编译参数"
+          }
+        },
+        "required": ["sources", "out_dir"]
+      }
+    },
+    {
+      "name": "ecj.info",
+      "expose": ["llm", "lua"],
+      "description": "查询 ECJ 插件信息：编译器版本、默认 bootclasspath 路径及是否存在。",
+      "input_schema": {
+        "type": "object",
+        "properties": {}
+      }
+    }
+  ]
+}

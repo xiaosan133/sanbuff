@@ -1,0 +1,7 @@
+classes/
+stub_classes/
+out/
+EcjPlugin.dex
+ecj-res.zip
+android-boot.jar
+EcjPlugin.zip

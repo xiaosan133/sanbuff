@@ -1,0 +1,209 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>模拟位置 · 个性化设置</title>
+<style>
+:root{--bg:#0f1420;--panel:#171e2e;--line:#263147;--txt:#e6edf7;--dim:#8a98b3;--acc:#38bdf8}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--txt);font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,"PingFang SC","Microsoft YaHei",sans-serif;font-size:14px}
+.wrap{max-width:760px;margin:0 auto;padding:16px 14px 60px}
+.hero{display:flex;align-items:center;gap:12px;padding:14px;border:1px solid var(--line);border-radius:14px;background:linear-gradient(135deg,#17233a,#121826);margin-bottom:14px}
+.hero img{width:54px;height:54px;border-radius:12px}
+.hero h1{margin:0;font-size:18px}
+.hero p{margin:4px 0 0;color:var(--dim);font-size:12px}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:14px;margin-bottom:14px}
+.card h2{margin:0 0 10px;font-size:15px;color:#fff}
+.hint{color:var(--dim);font-size:12px;line-height:1.65;margin:0 0 10px}
+.row{display:flex;align-items:center;gap:10px;margin-bottom:10px;flex-wrap:wrap}
+label.lbl{color:var(--dim);font-size:12px;min-width:64px}
+input[type=number],input[type=text],select{background:#0d1322;color:var(--txt);border:1px solid var(--line);border-radius:8px;padding:8px 10px;font-size:13px;outline:none;min-width:0;flex:1}
+input:focus,select:focus{border-color:var(--acc)}
+#map{width:100%;height:340px;border-radius:12px;border:1px solid var(--line);background:#0d1322}
+.btns{display:flex;gap:10px;flex-wrap:wrap;margin-top:10px}
+button{border:0;border-radius:9px;padding:10px 16px;font-size:13px;font-weight:600;cursor:pointer}
+.primary{background:var(--acc);color:#072133}
+.ghost{background:#1f2a40;color:var(--txt);border:1px solid var(--line)}
+.msg{min-height:18px;font-size:12px;color:var(--dim);margin-top:8px}
+.msg.ok{color:#4ade80}.msg.err{color:#f87171}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="hero">
+    <img src="../icon.png" alt="logo" onerror="this.style.display='none'">
+    <div>
+      <h1 id="pname">模拟位置</h1>
+      <p id="pver">加载中…</p>
+    </div>
+  </div>
+
+  <div class="card">
+    <h2>设备与坐标</h2>
+    <p class="hint">为指定虚拟设备设置模拟坐标（默认当前设备）；目标应用在「应用设置」开启本插件后，按其运行所在设备的坐标生效。</p>
+    <div class="row">
+      <label class="lbl">虚拟设备</label>
+      <select id="device"></select>
+    </div>
+    <div class="row">
+      <label class="lbl">纬度</label>
+      <input type="number" id="lat" step="0.000001" placeholder="39.904200">
+      <label class="lbl" style="min-width:0">经度</label>
+      <input type="number" id="lng" step="0.000001" placeholder="116.407400">
+    </div>
+  </div>
+
+  <div class="card">
+    <h2>地图拾取坐标</h2>
+    <p class="hint">在地图上点击选择位置（标记会移动到该点），也可以直接输入经纬度后点「更新标记」。<br>
+    保存后在「应用设置」里开启本插件的应用重启生效。</p>
+    <div id="map"></div>
+    <div class="btns">
+      <button class="ghost" id="applyInput">更新标记</button>
+      <button class="primary" id="save">保存</button>
+      <button class="ghost" id="reload">重新读取</button>
+    </div>
+    <div class="msg" id="msg"></div>
+  </div>
+</div>
+<script src="https://webapi.amap.com/maps?v=2.0&key=9141f41fb758b8c68066589e03a9342a"></script>
+<script>
+(function(){
+  'use strict';
+  var B = window.VDeskPlugin;
+  var $ = function(id){ return document.getElementById(id); };
+  var map = null, marker = null, isAmap = false;
+  var devices = [], cfg = {}, currentDevice = '';
+  var curLat = 39.9042, curLng = 116.4074;
+
+  function setMsg(t, cls){
+    var m = $('msg'); m.textContent = t || ''; m.className = 'msg' + (cls ? ' ' + cls : '');
+  }
+  function readInputs(){
+    var lat = parseFloat($('lat').value);
+    var lng = parseFloat($('lng').value);
+    if (!isFinite(lat) || !isFinite(lng)) { setMsg('经纬度格式不正确', 'err'); return null; }
+    if (lat < -90 || lat > 90) { setMsg('纬度范围 -90 ~ 90', 'err'); return null; }
+    if (lng < -180 || lng > 180) { setMsg('经度范围 -180 ~ 180', 'err'); return null; }
+    return { lat: lat, lng: lng };
+  }
+  function syncInputs(lat, lng){
+    curLat = lat; curLng = lng;
+    $('lat').value = Number(lat).toFixed(6);
+    $('lng').value = Number(lng).toFixed(6);
+  }
+  function updateMarker(lat, lng, centerMap){
+    curLat = lat; curLng = lng;
+    if (!isAmap) return;
+    try {
+      var pos = new AMap.LngLat(lng, lat);
+      if (marker) marker.setPosition(pos);
+      else {
+        marker = new AMap.Marker({ position: pos, map: map });
+      }
+      if (centerMap) map.setCenter(pos);
+    } catch(e) {}
+  }
+  function initMap(){
+    if (!window.AMap) {
+      setMsg('高德地图加载失败，可直接输入经纬度保存', 'err');
+      return;
+    }
+    isAmap = true;
+    map = new AMap.Map('map', { zoom: 12, center: [curLng, curLat] });
+    updateMarker(curLat, curLng, false);
+    map.on('click', function(e){
+      syncInputs(e.lnglat.getLat(), e.lnglat.getLng());
+      updateMarker(curLat, curLng, false);
+      setMsg('');
+    });
+  }
+  function deviceCoords(id){
+    var lat = parseFloat(cfg[id + '_lat']);
+    var lng = parseFloat(cfg[id + '_lng']);
+    if (isFinite(lat) && isFinite(lng)) return { lat: lat, lng: lng };
+    /* 兼容旧版全局 lat/lng：仅当前设备使用 */
+    if (id === currentDevice) {
+      var glat = parseFloat(cfg.lat), glng = parseFloat(cfg.lng);
+      if (isFinite(glat) && isFinite(glng)) return { lat: glat, lng: glng };
+    }
+    return null;
+  }
+  function applyDeviceCoords(centerMap){
+    var id = $('device').value;
+    var c = deviceCoords(id);
+    if (c) {
+      syncInputs(c.lat, c.lng);
+      updateMarker(c.lat, c.lng, centerMap);
+      setMsg('');
+    } else {
+      setMsg((id || '当前设备') + ' 尚未保存坐标，请在地图上选点后保存');
+    }
+    if (map && centerMap) map.setCenter([curLng, curLat]);
+  }
+  function load(keepId){
+    if (!B) { setMsg('VDeskPlugin bridge 不可用', 'err'); return; }
+    try {
+      var info = {};
+      try { info = JSON.parse(B.getInfo() || '{}'); } catch(e) {}
+      $('pname').textContent = info.name || '模拟位置';
+      $('pver').textContent = '版本 ' + (info.version || '?') + (info.profile ? (' · 当前设备 ' + info.profile) : '');
+      try { cfg = JSON.parse(B.getConfig() || '{}'); } catch(e) { cfg = {}; }
+      var r = {};
+      try { r = JSON.parse(B.getDevices() || '{}'); } catch(e) {}
+      devices = (r && r.devices) || [];
+      currentDevice = (r && r.current) || info.profile || '';
+      var sel = $('device');
+      sel.innerHTML = '';
+      devices.forEach(function(d){
+        var o = document.createElement('option');
+        o.value = d.id;
+        o.textContent = d.id + ' · ' + (d.label || '') + (d.active ? '（当前）' : '');
+        sel.appendChild(o);
+      });
+      var want = keepId || currentDevice || (devices[0] && devices[0].id) || '';
+      var found = false;
+      devices.forEach(function(d){ if (d.id === want) found = true; });
+      if (found) sel.value = want;
+      applyDeviceCoords(false);
+      if (map) map.setCenter([curLng, curLat]);
+      updateMarker(curLat, curLng, false);
+    } catch(e) {
+      setMsg('加载失败: ' + e, 'err');
+    }
+  }
+  function save(){
+    var id = $('device').value;
+    if (!id) { setMsg('请先选择设备', 'err'); return; }
+    var v = readInputs();
+    if (!v) return;
+    if (!B) { setMsg('VDeskPlugin bridge 不可用', 'err'); return; }
+    try {
+      cfg[id + '_lat'] = v.lat;
+      cfg[id + '_lng'] = v.lng;
+      var r = JSON.parse(B.saveConfig(JSON.stringify(cfg)) || '{}');
+      if (!r || r.ok === false) { setMsg((r && r.error) || '保存失败', 'err'); return; }
+      syncInputs(v.lat, v.lng);
+      updateMarker(v.lat, v.lng, true);
+      setMsg('已保存 ' + id + '：' + v.lat.toFixed(6) + ', ' + v.lng.toFixed(6) + '（重启目标应用生效）', 'ok');
+    } catch(e) {
+      setMsg('保存失败: ' + e, 'err');
+    }
+  }
+  $('device').addEventListener('change', function(){ applyDeviceCoords(true); });
+  $('applyInput').addEventListener('click', function(){
+    var v = readInputs();
+    if (!v) return;
+    syncInputs(v.lat, v.lng);
+    updateMarker(v.lat, v.lng, true);
+    setMsg('标记已更新', 'ok');
+  });
+  $('save').addEventListener('click', save);
+  $('reload').addEventListener('click', function(){ load($('device').value); });
+  initMap();
+  load('');
+})();
+</script>
+</body>
+</html>

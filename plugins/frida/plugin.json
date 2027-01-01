@@ -1,0 +1,45 @@
+{
+  "name": "Frida Gadget",
+  "version": "1.2.1",
+  "runtime": [
+    "target"
+  ],
+  "lib": "libfrida_plugin.so",
+  "tools": [
+    {
+      "name": "frida",
+      "expose": [
+        "llm",
+        "lua"
+      ],
+      "auth": "dev",
+      "description": "加载/控制目标进程 Frida Gadget（进程内只能选一种模式）。cmd：listen=监听127.0.0.1:27042供外部frida客户端连接；script=文件监听模式，之后用 js <代码> 或 jsfile <路径> 写agent.js热加载，out [行数] 读输出；status=查看loaded/mode；切换模式需重启目标",
+      "input_schema": {
+        "type": "object",
+        "properties": {
+          "cmd": {
+            "type": "string",
+            "description": "listen（监听27042）| script（监听agent.js文件热加载）| js <代码> | jsfile <路径> | out [行数] | status"
+          }
+        },
+        "required": [
+          "cmd"
+        ]
+      }
+    }
+  ],
+  "activation": "on_demand",
+  "provides": {
+    "lua": [
+      "frida",
+      "frida_script",
+      "frida_out",
+      "frida_loaded",
+      "frida_mode"
+    ],
+    "tools": [
+      "frida"
+    ]
+  },
+  "docs": "Frida 插件（目标进程，两种模式二选一，切换需重启目标）：listen：cmd=\"listen\" 监听 127.0.0.1:27042 供外部 frida 客户端连接；script：cmd=\"script\" 启动文件监听，随后 cmd=\"js <代码>\" 或 \"jsfile <路径>\" 写入 files/frida/agent.js 热加载，cmd=\"out [行数]\" 查看输出；cmd=\"status\" 查看 loaded/mode。需开发者或调试授权。"
+}

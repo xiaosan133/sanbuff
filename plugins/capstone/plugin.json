@@ -1,0 +1,17 @@
+{
+  "name": "Capstone 反汇编",
+  "version": "1.2.0",
+  "runtime": [
+    "target"
+  ],
+  "lib": "libcapstone_plugin.so",
+  "tools": [],
+  "activation": "on_demand",
+  "provides": {
+    "lua": [
+      "cs"
+    ],
+    "tools": []
+  },
+  "docs": "capstone 反汇编（目标 Lua 全局 cs，通过 lua/luaskill 使用）：cs.version()->str；cs.open(arch[,mode])->handle（arch 支持 arm/aarch64，arm 可 mode='thumb'）；cs.disasm(arch, code[,mode[,address[,count]]])->insn[]；handle:disasm(code[,address[,count]])->insn[]（insn={address,size,id,mnemonic,op_str,bytes}）；handle:option({detail=bool}|{syntax='intel'|'att'}) 或 option(cs.OPT_*, value)；reg_name(id)/insn_name(id)/group_name(id)->str|nil；close()。常量：cs.OPT_DETAIL/OPT_SYNTAX/OPT_ON/OPT_OFF/SYNTAX_INTEL/SYNTAX_ATT。"
+}

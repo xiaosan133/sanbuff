@@ -1,0 +1,8 @@
+- insert:
+    - id: dsh-sanbuff
+      name: dsh-sanbuff
+      config:
+        baseUrl: https://api.sanbuff.com
+        gatewayPort: 3088
+        gatewayBind: 0.0.0.0
+        dshUpstream: http://127.0.0.1:3080

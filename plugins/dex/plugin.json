@@ -1,0 +1,272 @@
+{
+  "name": "DEX 分析",
+  "version": "1.1.0",
+  "runtime": [
+    "host"
+  ],
+  "activation": "on_demand",
+  "dex": "DexEngine.dex",
+  "dex_class": "com.sanbuff.vdesk.plugin.dex.DexEngine",
+  "docs": "APK 内 classesN.dex 解析与 smali/指令输出（主进程内 DEX 插件，宿主 InProcPluginLoader 加载）。工具由本插件通过 tools 声明上报：dex.status / dex.list / dex.methods / dex.class / dex.method / dex.insns / dex.search / dex.strings。",
+  "tools": [
+    {
+      "name": "dex.status",
+      "expose": [
+        "llm"
+      ],
+      "auth": "dev",
+      "description": "查询 DEX 分析插件状态与协议版本。",
+      "input_schema": {
+        "type": "object",
+        "properties": {}
+      }
+    },
+    {
+      "name": "dex.list",
+      "expose": [
+        "llm"
+      ],
+      "auth": "dev",
+      "description": "列出目标 APK 内的类（按类名过滤；分页）。参数 package 必填。返回 {ok,items:[{descriptor,name,kind,methods}],nextOffset,truncated}。",
+      "input_schema": {
+        "type": "object",
+        "properties": {
+          "package": {
+            "type": "string",
+            "description": "目标包名"
+          },
+          "filter": {
+            "type": "string",
+            "description": "类名/描述符过滤词"
+          },
+          "limit": {
+            "type": "integer",
+            "description": "返回条数上限，默认200"
+          },
+          "offset": {
+            "type": "integer",
+            "description": "偏移，默认0"
+          }
+        },
+        "required": [
+          "package"
+        ]
+      }
+    },
+    {
+      "name": "dex.methods",
+      "expose": [
+        "llm"
+      ],
+      "auth": "dev",
+      "description": "列出指定类的方法签名（可按方法名/签名过滤；分页）。参数 package、class 必填。",
+      "input_schema": {
+        "type": "object",
+        "properties": {
+          "package": {
+            "type": "string",
+            "description": "目标包名"
+          },
+          "class": {
+            "type": "string",
+            "description": "类名或 L...; 描述符"
+          },
+          "filter": {
+            "type": "string",
+            "description": "方法名/签名过滤词"
+          },
+          "limit": {
+            "type": "integer",
+            "description": "返回条数上限，默认300"
+          },
+          "offset": {
+            "type": "integer",
+            "description": "偏移，默认0"
+          }
+        },
+        "required": [
+          "package",
+          "class"
+        ]
+      }
+    },
+    {
+      "name": "dex.class",
+      "expose": [
+        "llm"
+      ],
+      "auth": "dev",
+      "description": "输出指定类的 smali 反汇编（分页）。参数 package、class 必填。",
+      "input_schema": {
+        "type": "object",
+        "properties": {
+          "package": {
+            "type": "string",
+            "description": "目标包名"
+          },
+          "class": {
+            "type": "string",
+            "description": "类名或描述符"
+          },
+          "offset": {
+            "type": "integer",
+            "description": "行偏移，默认0"
+          },
+          "maxLines": {
+            "type": "integer",
+            "description": "最大行数，默认2000"
+          }
+        },
+        "required": [
+          "package",
+          "class"
+        ]
+      }
+    },
+    {
+      "name": "dex.method",
+      "expose": [
+        "llm"
+      ],
+      "auth": "dev",
+      "description": "输出指定类方法的 smali 反汇编（分页）。参数 package、class、name 必填，可选 sig。",
+      "input_schema": {
+        "type": "object",
+        "properties": {
+          "package": {
+            "type": "string",
+            "description": "目标包名"
+          },
+          "class": {
+            "type": "string",
+            "description": "类名或描述符"
+          },
+          "name": {
+            "type": "string",
+            "description": "方法名"
+          },
+          "sig": {
+            "type": "string",
+            "description": "可选方法描述符签名"
+          },
+          "offset": {
+            "type": "integer",
+            "description": "行偏移，默认0"
+          },
+          "maxLines": {
+            "type": "integer",
+            "description": "最大行数，默认2000"
+          }
+        },
+        "required": [
+          "package",
+          "class",
+          "name"
+        ]
+      }
+    },
+    {
+      "name": "dex.insns",
+      "expose": [
+        "llm"
+      ],
+      "auth": "dev",
+      "description": "输出指定类方法的指令列表（带偏移，分页）。参数 package、class、name 必填，可选 sig。",
+      "input_schema": {
+        "type": "object",
+        "properties": {
+          "package": {
+            "type": "string",
+            "description": "目标包名"
+          },
+          "class": {
+            "type": "string",
+            "description": "类名或描述符"
+          },
+          "name": {
+            "type": "string",
+            "description": "方法名"
+          },
+          "sig": {
+            "type": "string",
+            "description": "可选方法描述符签名"
+          },
+          "offset": {
+            "type": "integer",
+            "description": "行偏移，默认0"
+          },
+          "maxLines": {
+            "type": "integer",
+            "description": "最大行数，默认4000"
+          }
+        },
+        "required": [
+          "package",
+          "class",
+          "name"
+        ]
+      }
+    },
+    {
+      "name": "dex.search",
+      "expose": [
+        "llm"
+      ],
+      "auth": "dev",
+      "description": "在 DEX 中搜索类/方法/字符串。参数 package、query 必填；scope=all|class|method|string。",
+      "input_schema": {
+        "type": "object",
+        "properties": {
+          "package": {
+            "type": "string",
+            "description": "目标包名"
+          },
+          "query": {
+            "type": "string",
+            "description": "搜索关键词"
+          },
+          "scope": {
+            "type": "string",
+            "description": "搜索范围 all|class|method|string，默认 all"
+          },
+          "limit": {
+            "type": "integer",
+            "description": "返回条数上限，默认100"
+          }
+        },
+        "required": [
+          "package",
+          "query"
+        ]
+      }
+    },
+    {
+      "name": "dex.strings",
+      "expose": [
+        "llm"
+      ],
+      "auth": "dev",
+      "description": "列出 DEX 字符串常量（可按子串过滤）。参数 package 必填。",
+      "input_schema": {
+        "type": "object",
+        "properties": {
+          "package": {
+            "type": "string",
+            "description": "目标包名"
+          },
+          "filter": {
+            "type": "string",
+            "description": "字符串过滤词"
+          },
+          "limit": {
+            "type": "integer",
+            "description": "返回条数上限，默认300"
+          }
+        },
+        "required": [
+          "package"
+        ]
+      }
+    }
+  ]
+}

@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Android 12+ 系统 SplashScreen：只用与主页一致的深色底，不显示启动图标（启动时间短，加图标反而跳）。 -->
+    <style name="VDeskAppTheme" parent="@style/VDeskAppThemeBase">
+        <item name="android:windowSplashScreenBackground">@color/vdesk_bg</item>
+        <item name="android:windowSplashScreenAnimatedIcon">@drawable/splash_empty</item>
+        <item name="android:windowSplashScreenIconBackgroundColor">@android:color/transparent</item>
+    </style>
+</resources>

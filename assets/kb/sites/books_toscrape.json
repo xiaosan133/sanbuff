@@ -1,0 +1,9 @@
+{
+  "url": "https://books.toscrape.com",
+  "aliases": ["books", "toscrape"],
+  "keywords": ["书", "books"],
+  "requiresLogin": false,
+  "skills": [],
+  "notes": "公开练习站：列表 article.product_pod，翻页 li.next a",
+  "version": 1
+}

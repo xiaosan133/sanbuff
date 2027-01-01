@@ -3,7 +3,7 @@
 <ScrollView xmlns:android="http://schemas.android.com/apk/res/android"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
-    android:background="@color/vdesk_bg"
+    android:background="@drawable/bg_page"
     android:fillViewport="true">
 
     <LinearLayout
@@ -15,6 +15,13 @@
         android:paddingRight="@dimen/sp_4"
         android:paddingTop="@dimen/sp_6"
         android:paddingBottom="@dimen/sp_6">
+
+        <ImageView
+            android:layout_width="76dp"
+            android:layout_height="76dp"
+            android:layout_marginBottom="@dimen/sp_2"
+            android:contentDescription="@string/app_name"
+            android:src="@drawable/ic_brand_mark" />
 
         <TextView
             android:layout_width="wrap_content"
@@ -69,7 +76,7 @@
             android:gravity="center"
             android:paddingTop="@dimen/sp_2"
             android:paddingBottom="@dimen/sp_2"
-            android:text="官方网站：www.sanbuff.cn"
+            android:text="官方网站：www.sanbuff.com"
             android:textColor="@color/vdesk_accent"
             android:textSize="13sp" />
 
@@ -83,6 +90,19 @@
             android:paddingTop="@dimen/sp_2"
             android:paddingBottom="@dimen/sp_2"
             android:text="GitHub：https://github.com/xiaosan133/sanbuff"
+            android:textColor="@color/vdesk_accent"
+            android:textSize="13sp" />
+
+        <TextView
+            android:id="@+id/linkLicenses"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="@dimen/sp_1"
+            android:background="?android:attr/selectableItemBackground"
+            android:gravity="center"
+            android:paddingTop="@dimen/sp_2"
+            android:paddingBottom="@dimen/sp_2"
+            android:text="开源许可"
             android:textColor="@color/vdesk_accent"
             android:textSize="13sp" />
     </LinearLayout>

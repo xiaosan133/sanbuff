@@ -1,0 +1,88 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- 本地插件：分段控件（已安装插件 / 数据区 zip）+ 列表 + 导入所选按钮。
+     分段控件的"选中"沿用 AddAppActivity 的 setEnabled 约定：disabled 的那一段是当前模式。 -->
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:orientation="vertical"
+    android:background="@drawable/bg_page">
+
+    <TextView
+        style="@style/VDesk.PageTitle"
+        android:layout_width="match_parent"
+        android:layout_height="@dimen/header_height"
+        android:gravity="center_vertical"
+        android:paddingLeft="@dimen/sp_4"
+        android:paddingRight="@dimen/sp_4"
+        android:text="本地插件" />
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginLeft="@dimen/sp_3"
+        android:layout_marginRight="@dimen/sp_3"
+        android:orientation="horizontal"
+        android:padding="2dp"
+        android:background="@drawable/bg_seg_container">
+
+        <Button
+            android:id="@+id/btnModeInstalled"
+            style="@style/VDesk.Segment"
+            android:layout_weight="1"
+            android:text="已安装插件" />
+
+        <Button
+            android:id="@+id/btnModeImport"
+            style="@style/VDesk.Segment"
+            android:layout_weight="1"
+            android:text="数据区 zip" />
+    </LinearLayout>
+
+    <TextView
+        android:id="@+id/tvNote"
+        style="@style/VDesk.SectionNote"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:paddingLeft="@dimen/sp_4"
+        android:paddingRight="@dimen/sp_4"
+        android:paddingTop="@dimen/sp_2"
+        android:paddingBottom="@dimen/sp_2"
+        android:text="自动搜索手机存储中的 .zip 插件包（内含 plugin.json：Lua 插件含 main.lua，SO 插件含 .so），勾选后导入到 files/plugins/" />
+
+    <FrameLayout
+        android:layout_width="match_parent"
+        android:layout_height="0dp"
+        android:layout_weight="1"
+        android:layout_marginTop="@dimen/sp_2">
+
+        <ListView
+            android:id="@+id/list"
+            android:layout_width="match_parent"
+            android:layout_height="match_parent"
+            android:divider="@color/vdesk_divider"
+            android:dividerHeight="@dimen/stroke_hairline"
+            android:scrollbars="none"
+            android:listSelector="@color/vdesk_transparent" />
+
+        <TextView
+            android:id="@+id/tvEmpty"
+            style="@style/VDesk.SectionNote"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_gravity="center"
+            android:gravity="center"
+            android:paddingLeft="@dimen/sp_4"
+            android:paddingRight="@dimen/sp_4"
+            android:text="暂无本地插件"
+            android:visibility="gone" />
+    </FrameLayout>
+
+    <Button
+        android:id="@+id/btnImport"
+        style="@style/VDesk.ButtonPrimary"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_margin="@dimen/sp_3"
+        android:enabled="false"
+        android:text="导入所选 (0)" />
+</LinearLayout>

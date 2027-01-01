@@ -2,7 +2,7 @@
 <ScrollView xmlns:android="http://schemas.android.com/apk/res/android"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
-    android:background="@color/vdesk_bg"
+    android:background="@drawable/bg_page"
     android:fillViewport="true">
 
     <LinearLayout
@@ -85,6 +85,14 @@
             android:maxLines="1"
             android:singleLine="true" />
 
+        <TextView
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="@dimen/sp_1"
+            android:text="key不会同步到服务器，请自行妥善保管。"
+            android:textColor="@color/vdesk_text_dim"
+            android:textSize="12sp" />
+
         <Switch
             android:id="@+id/swCloudAgent"
             android:layout_width="match_parent"
@@ -101,7 +109,7 @@
             android:id="@+id/tvCloudAgentHint"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:text="VIP 特权，支持更多底层能力"
+            android:text="登录账号即可使用云端模型，无需配置本地 API Key"
             android:textColor="@color/vdesk_text_dim"
             android:textSize="12sp"
             android:visibility="gone" />

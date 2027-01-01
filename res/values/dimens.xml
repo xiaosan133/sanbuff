@@ -7,16 +7,16 @@
     <dimen name="sp_4">16dp</dimen>
     <dimen name="sp_6">24dp</dimen>
 
-    <dimen name="radius_card">14dp</dimen>
+    <dimen name="radius_card">18dp</dimen>
     <dimen name="radius_tile">18dp</dimen>
-    <dimen name="radius_bar">12dp</dimen>
+    <dimen name="radius_bar">14dp</dimen>
     <dimen name="radius_pill">999dp</dimen>
 
     <!-- 顶栏 / 行 / Dock -->
-    <dimen name="header_height">56dp</dimen>
-    <dimen name="row_height">56dp</dimen>
-    <dimen name="dock_height">64dp</dimen>
-    <dimen name="bar_height">48dp</dimen>
+    <dimen name="header_height">64dp</dimen>
+    <dimen name="row_height">60dp</dimen>
+    <dimen name="dock_height">72dp</dimen>
+    <dimen name="bar_height">52dp</dimen>
 
     <!-- 图标 -->
     <dimen name="icon_app">52dp</dimen>

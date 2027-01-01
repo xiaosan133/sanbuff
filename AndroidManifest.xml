@@ -1,14 +1,14 @@
 <?xml version="1.0" encoding="utf-8"?>
 <manifest xmlns:android="http://schemas.android.com/apk/res/android"
-    package="com.vdesk"
-    android:versionCode="6"
-    android:versionName="1.5">
+    package="com.sanbuff.vdesk"
+    android:versionCode="10"
+    android:versionName="1.9">
 
-    <!-- ===== 可选 DEX 插件（独立安装 APK，同签名） ===== -->
+    <!-- ===== 可选 DEX 插件（zip：plugin.json + dex，宿主主进程 InProcPluginLoader 加载） ===== -->
     <permission
-        android:name="com.vdesk.dexfiles.permission.READ"
+        android:name="com.sanbuff.vdesk.dexfiles.permission.READ"
         android:protectionLevel="signature" />
-    <uses-permission android:name="com.vdesk.plugin.dex.permission.BIND" />
+    <uses-permission android:name="com.sanbuff.vdesk.dexfiles.permission.READ" />
 
     <!-- ===== minimal-apk 引擎权限 ===== -->
     <uses-permission android:name="android.permission.QUERY_ALL_PACKAGES"/>
@@ -183,11 +183,11 @@
          启动一次让 app 上报 notifyDexLoad → 然后**等**系统空闲时自己编（验证"自动生成"这一环）。
          背景与已得结论：
          · 配合 `notifyDexLoad` 透传（`jni/service/synth.c`），系统会把仓库里的目标 dex 当
-           **com.vdesk 的 secondary dex**；手工 `cmd package compile`（加 secondary-dex 选项）实测
+           **com.sanbuff.vdesk 的 secondary dex**；手工 `cmd package compile`（加 secondary-dex 选项）实测
            四目标全编成，vdex 落仓库路径（`files/target_apk/<pkg>/oat/`），抖音 tap→主界面 18.5s→5.3s。
          · 唯一失败项是 dex-in-so（`libsm_impl.so`，dex2oat 当 zip 打开 ⇒ `Invalid file`）。
-         · **未验证**：真·系统空闲 bg-dexopt 会不会自己选中 com.vdesk（app 调不了 shell 命令）。
-         · 代价：`run-as com.vdesk` 失效（读私有目录要靠它，查 oat 文件时需临时改回 true）。
+         · **未验证**：真·系统空闲 bg-dexopt 会不会自己选中 com.sanbuff.vdesk（app 调不了 shell 命令）。
+         · 代价：`run-as com.sanbuff.vdesk` 失效（读私有目录要靠它，查 oat 文件时需临时改回 true）。
          详见 memory `vdesk_target_oat_blocked`。一行即可回退。
          【2026-10-06 第二轮·用户定的方向】**目标不是迁就某个 app，是提高引擎自身的隐蔽性**：
          ① 改非调试模式（宿主 debuggable ⇒ dex2oat 只给 quicken（无 AOT 机器码），必须关掉）；
@@ -195,17 +195,20 @@
          ③ 再把 `jni/hbind_exec.c:281` 切回假路径复测 —— **探索"假路径模式下能不能用上 oat"**。
          已知拦路虎（`hbind_exec.c:281` 注释）：假路径会让 ART 拿假 dex 路径去查 OAT 的 dex key
          （oat 里记的是生成时的真路径）⇒ 查不到 ⇒ 连 vdex 都不用。③ 就是要把这条钉死。
-         【2026-10-06 收尾·用户定的】**已切回调试模式**：因为 vdex 在 debuggable 下**照样被加载**
+         【2026-10-06 收尾】**曾切回调试模式**：因为 vdex 在 debuggable 下**照样被加载**
          （实测：宿主 debuggable 时 `-m verify` 的 vdex 让抖音 `Verification of` 133→4 行、18.5s→5.3s），
          关掉 debuggable 唯一多出来的是 **AOT 机器码**，而抖音那份在这台机器上编不出来
          （dex2oat swap 耗尽 ⇒ `SwapSpace::NewFileChunk` SIGABRT，installd 报 code 6）。
-         代价却很大：run-as 失效、无法观测。⇒ 切回来，性能收益靠 vdex 拿。 -->
+         代价却很大：run-as 失效、无法观测。⇒ 切回来，性能收益靠 vdex 拿。
+         【2026-12-30·用户定的】**改回 false，以后以 false 为主**：run-as 的私有目录访问已由
+         `OpsProvider`（content://com.sanbuff.vdesk.ops）和 FileHttpServer 替代；跑在 false 下
+         也顺带消掉"进程 debuggable ⇒ ART 忽略目标 AOT"的问题。 -->
     <application
         android:name=".VDeskApp"
         android:label="@string/app_name"
         android:icon="@mipmap/ic_launcher"
         android:roundIcon="@mipmap/ic_launcher"
-        android:debuggable="true"
+        android:debuggable="false"
         android:allowBackup="false"
         android:usesCleartextTraffic="true"
         android:requestLegacyExternalStorage="true"
@@ -216,19 +219,26 @@
         <!-- ===== vdesk UI ===== -->
         <!-- 任务库（tasks/steps/events/plans）：主进程维护，目标进程只读校验配置 -->
         <provider
-            android:name="com.vdesk.TaskProvider"
-            android:authorities="com.vdesk.tasks"
+            android:name="com.sanbuff.vdesk.agent.TaskProvider"
+            android:authorities="com.sanbuff.vdesk.tasks"
             android:exported="false" />
+
+        <!-- adb 调试/运维接口（替代 release 构建下不可用的 run-as 文件访问；仅 shell/root uid 可调） -->
+        <provider
+            android:name="com.sanbuff.vdesk.OpsProvider"
+            android:authorities="com.sanbuff.vdesk.ops"
+            android:exported="true" />
 
         <!-- 给同签名 DEX 插件提供 classesN.dex 的只读 fd -->
         <provider
-            android:name=".DexFileProvider"
-            android:authorities="com.vdesk.dexfiles"
+            android:name="com.sanbuff.vdesk.plugin.DexFileProvider"
+            android:authorities="com.sanbuff.vdesk.dexfiles"
             android:exported="true"
-            android:permission="com.vdesk.dexfiles.permission.READ" />
+            android:permission="com.sanbuff.vdesk.dexfiles.permission.READ" />
 
         <activity
             android:name=".MainActivity"
+            android:launchMode="singleTask"
             android:exported="true">
             <intent-filter>
                 <action android:name="android.intent.action.MAIN" />
@@ -236,131 +246,151 @@
             </intent-filter>
         </activity>
         <activity
-            android:name=".UpdateActivity"
+            android:name="com.sanbuff.vdesk.ui.UpdateActivity"
             android:exported="false"
             android:launchMode="singleTask"
             android:excludeFromRecents="true"
             android:theme="@style/VDesk.UpdateDialog" />
         <receiver
-            android:name=".UpdateInstallReceiver"
+            android:name="com.sanbuff.vdesk.cloud.UpdateInstallReceiver"
             android:exported="false" />
-        <activity android:name=".AddAppActivity" android:exported="false" />
-        <activity android:name=".DeviceProfileActivity" android:exported="false" />
-        <activity android:name=".PluginActivity" android:exported="false" />
-        <activity android:name=".DeviceProfileEditActivity" android:exported="false" />
-        <activity android:name=".LocationPickerActivity" android:exported="false" />
-        <activity android:name=".AliasEditActivity" android:exported="false" />
-        <activity android:name=".SettingsActivity" android:exported="false" />
-        <activity android:name=".LoginActivity" android:exported="false" />
-        <activity android:name=".IdentityActivity" android:exported="false" />
-        <activity android:name=".TaskSquareActivity" android:exported="false" />
-        <activity android:name=".PcWorkbenchActivity" android:exported="false" />
+        <activity android:name="com.sanbuff.vdesk.ui.AddAppActivity" android:exported="false" />
+        <activity android:name="com.sanbuff.vdesk.ui.DeviceProfileActivity" android:exported="false" />
+        <activity android:name="com.sanbuff.vdesk.plugin.PluginActivity" android:exported="false" />
+        <activity android:name="com.sanbuff.vdesk.plugin.PluginConfigActivity" android:exported="false" />
+        <activity android:name="com.sanbuff.vdesk.plugin.LuaPluginActivity" android:exported="false" />
+        <activity android:name="com.sanbuff.vdesk.ui.ArtifactActivity" android:exported="false" />
+        <activity android:name="com.sanbuff.vdesk.ui.DeviceProfileEditActivity" android:exported="false" />
+        <activity android:name="com.sanbuff.vdesk.ui.LocationPickerActivity" android:exported="false" />
+        <activity android:name="com.sanbuff.vdesk.ui.AliasEditActivity" android:exported="false" />
+        <activity android:name="com.sanbuff.vdesk.ui.SettingsActivity" android:exported="false" />
+        <activity android:name="com.sanbuff.vdesk.ui.PermissionActivity" android:exported="false" />
+        <activity android:name="com.sanbuff.vdesk.ui.LoginActivity" android:exported="false" />
+        <activity android:name="com.sanbuff.vdesk.ui.IdentityActivity" android:exported="false" />
+        <activity android:name="com.sanbuff.vdesk.agent.TaskSquareActivity" android:exported="false" />
+        <activity android:name="com.sanbuff.vdesk.rtc.PcWorkbenchActivity" android:exported="false"
+            android:theme="@style/VDesk.TransparentDialog" />
         <service
-            android:name=".PcWorkbenchService"
+            android:name="com.sanbuff.vdesk.rtc.PcWorkbenchService"
             android:exported="false"
             android:foregroundServiceType="mediaProjection" />
         <service
-            android:name=".CloudLinkService"
+            android:name="com.sanbuff.vdesk.cloud.CloudLinkService"
             android:exported="false"
             android:foregroundServiceType="dataSync" />
-        <activity android:name=".ModelConfigActivity" android:exported="false" />
-        <activity android:name=".AboutActivity" android:exported="false" />
-        <activity android:name=".RentalActivity" android:exported="false" />
+        <activity android:name="com.sanbuff.vdesk.ui.ModelConfigActivity" android:exported="false" />
+        <activity android:name="com.sanbuff.vdesk.ui.AboutActivity" android:exported="false" />
+        <activity
+            android:name="com.sanbuff.vdesk.plugin.WebTunnelActivity"
+            android:exported="false"
+            android:configChanges="orientation|screenSize|smallestScreenSize|screenLayout|keyboardHidden" />
+        <activity android:name="com.sanbuff.vdesk.rental.RentalActivity" android:exported="false" />
         <service
-            android:name=".RentalOverlayService"
+            android:name="com.sanbuff.vdesk.rental.RentalOverlayService"
             android:exported="false"
             android:foregroundServiceType="dataSync" />
 
         <!-- ===== minimal-apk 引擎组件 ===== -->
         <activity
-            android:name="com.sanbuff.stub.StubActivity"
-            android:theme="@style/VDeskLaunchTheme"
+            android:name="com.sanbuff.sdk.stub.StubActivity"
+            android:theme="@style/VDeskLaunchTheme.Dialog"
             android:exported="true"
             android:process=":stub1"
-            android:taskAffinity="com.vdesk.stub" />
+            android:configChanges="orientation|screenSize|smallestScreenSize|screenLayout|keyboard|keyboardHidden|navigation|uiMode|density|fontScale|locale"
+            android:taskAffinity="com.sanbuff.vdesk.stub" />
         <service
-            android:name="com.sanbuff.stub.StubService"
+            android:name="com.sanbuff.sdk.stub.StubService"
             android:exported="false"
             android:process=":stub1" />
         <!-- WebView 渲染进程池（P1）：bindService 命中 Chromium 的
              SandboxedProcessService0..3 时按槽改投到这里；进程内托管 provider 的
              ChildProcessService（见 WebViewRendererStub）。 -->
-        <service android:name="com.sanbuff.stub.WebViewRendererStub0" android:exported="true" android:process=":wvr0" />
-        <service android:name="com.sanbuff.stub.WebViewRendererStub1" android:exported="true" android:process=":wvr1" />
-        <service android:name="com.sanbuff.stub.WebViewRendererStub2" android:exported="true" android:process=":wvr2" />
-        <service android:name="com.sanbuff.stub.WebViewRendererStub3" android:exported="true" android:process=":wvr3" />
+        <service android:name="com.sanbuff.sdk.stub.WebViewRendererStub0" android:exported="true" android:process=":wvr0" />
+        <service android:name="com.sanbuff.sdk.stub.WebViewRendererStub1" android:exported="true" android:process=":wvr1" />
+        <service android:name="com.sanbuff.sdk.stub.WebViewRendererStub2" android:exported="true" android:process=":wvr2" />
+        <service android:name="com.sanbuff.sdk.stub.WebViewRendererStub3" android:exported="true" android:process=":wvr3" />
 
 
         <!-- ===== 独立进程组件虚拟化：活动池 10 进程（:actstub1..10） ===== -->
-        <activity android:name="com.sanbuff.stub.StubActivityAct1" android:exported="true" android:theme="@style/VDeskLaunchTheme" android:process=":actstub1" android:taskAffinity="com.vdesk.stub.act1" />
-        <activity android:name="com.sanbuff.stub.StubActivityAct2" android:exported="true" android:theme="@style/VDeskLaunchTheme" android:process=":actstub2" android:taskAffinity="com.vdesk.stub.act2" />
-        <activity android:name="com.sanbuff.stub.StubActivityAct3" android:exported="true" android:theme="@style/VDeskLaunchTheme" android:process=":actstub3" android:taskAffinity="com.vdesk.stub.act3" />
-        <activity android:name="com.sanbuff.stub.StubActivityAct4" android:exported="true" android:theme="@style/VDeskLaunchTheme" android:process=":actstub4" android:taskAffinity="com.vdesk.stub.act4" />
-        <activity android:name="com.sanbuff.stub.StubActivityAct5" android:exported="true" android:theme="@style/VDeskLaunchTheme" android:process=":actstub5" android:taskAffinity="com.vdesk.stub.act5" />
-        <activity android:name="com.sanbuff.stub.StubActivityAct6" android:exported="true" android:theme="@style/VDeskLaunchTheme" android:process=":actstub6" android:taskAffinity="com.vdesk.stub.act6" />
-        <activity android:name="com.sanbuff.stub.StubActivityAct7" android:exported="true" android:theme="@style/VDeskLaunchTheme" android:process=":actstub7" android:taskAffinity="com.vdesk.stub.act7" />
-        <activity android:name="com.sanbuff.stub.StubActivityAct8" android:exported="true" android:theme="@style/VDeskLaunchTheme" android:process=":actstub8" android:taskAffinity="com.vdesk.stub.act8" />
-        <activity android:name="com.sanbuff.stub.StubActivityAct9" android:exported="true" android:theme="@style/VDeskLaunchTheme" android:process=":actstub9" android:taskAffinity="com.vdesk.stub.act9" />
-        <activity android:name="com.sanbuff.stub.StubActivityAct10" android:exported="true" android:theme="@style/VDeskLaunchTheme" android:process=":actstub10" android:taskAffinity="com.vdesk.stub.act10" />
+        <activity android:name="com.sanbuff.sdk.stub.StubActivityAct1" android:exported="true" android:theme="@style/VDeskLaunchTheme.Dialog" android:configChanges="orientation|screenSize|smallestScreenSize|screenLayout|keyboard|keyboardHidden|navigation|uiMode|density|fontScale|locale" android:process=":actstub1" android:taskAffinity="com.sanbuff.vdesk.stub.act1" />
+        <activity android:name="com.sanbuff.sdk.stub.StubActivityAct2" android:exported="true" android:theme="@style/VDeskLaunchTheme.Dialog" android:configChanges="orientation|screenSize|smallestScreenSize|screenLayout|keyboard|keyboardHidden|navigation|uiMode|density|fontScale|locale" android:process=":actstub2" android:taskAffinity="com.sanbuff.vdesk.stub.act2" />
+        <activity android:name="com.sanbuff.sdk.stub.StubActivityAct3" android:exported="true" android:theme="@style/VDeskLaunchTheme.Dialog" android:configChanges="orientation|screenSize|smallestScreenSize|screenLayout|keyboard|keyboardHidden|navigation|uiMode|density|fontScale|locale" android:process=":actstub3" android:taskAffinity="com.sanbuff.vdesk.stub.act3" />
+        <activity android:name="com.sanbuff.sdk.stub.StubActivityAct4" android:exported="true" android:theme="@style/VDeskLaunchTheme.Dialog" android:configChanges="orientation|screenSize|smallestScreenSize|screenLayout|keyboard|keyboardHidden|navigation|uiMode|density|fontScale|locale" android:process=":actstub4" android:taskAffinity="com.sanbuff.vdesk.stub.act4" />
+        <activity android:name="com.sanbuff.sdk.stub.StubActivityAct5" android:exported="true" android:theme="@style/VDeskLaunchTheme.Dialog" android:configChanges="orientation|screenSize|smallestScreenSize|screenLayout|keyboard|keyboardHidden|navigation|uiMode|density|fontScale|locale" android:process=":actstub5" android:taskAffinity="com.sanbuff.vdesk.stub.act5" />
+        <activity android:name="com.sanbuff.sdk.stub.StubActivityAct6" android:exported="true" android:theme="@style/VDeskLaunchTheme.Dialog" android:configChanges="orientation|screenSize|smallestScreenSize|screenLayout|keyboard|keyboardHidden|navigation|uiMode|density|fontScale|locale" android:process=":actstub6" android:taskAffinity="com.sanbuff.vdesk.stub.act6" />
+        <activity android:name="com.sanbuff.sdk.stub.StubActivityAct7" android:exported="true" android:theme="@style/VDeskLaunchTheme.Dialog" android:configChanges="orientation|screenSize|smallestScreenSize|screenLayout|keyboard|keyboardHidden|navigation|uiMode|density|fontScale|locale" android:process=":actstub7" android:taskAffinity="com.sanbuff.vdesk.stub.act7" />
+        <activity android:name="com.sanbuff.sdk.stub.StubActivityAct8" android:exported="true" android:theme="@style/VDeskLaunchTheme.Dialog" android:configChanges="orientation|screenSize|smallestScreenSize|screenLayout|keyboard|keyboardHidden|navigation|uiMode|density|fontScale|locale" android:process=":actstub8" android:taskAffinity="com.sanbuff.vdesk.stub.act8" />
+        <activity android:name="com.sanbuff.sdk.stub.StubActivityAct9" android:exported="true" android:theme="@style/VDeskLaunchTheme.Dialog" android:configChanges="orientation|screenSize|smallestScreenSize|screenLayout|keyboard|keyboardHidden|navigation|uiMode|density|fontScale|locale" android:process=":actstub9" android:taskAffinity="com.sanbuff.vdesk.stub.act9" />
+        <activity android:name="com.sanbuff.sdk.stub.StubActivityAct10" android:exported="true" android:theme="@style/VDeskLaunchTheme.Dialog" android:configChanges="orientation|screenSize|smallestScreenSize|screenLayout|keyboard|keyboardHidden|navigation|uiMode|density|fontScale|locale" android:process=":actstub10" android:taskAffinity="com.sanbuff.vdesk.stub.act10" />
 
         <!-- ===== 独立进程组件虚拟化：服务池 10 进程（:svcstub1..10） ===== -->
-        <service android:name="com.sanbuff.stub.StubServiceSvc1" android:exported="false" android:foregroundServiceType="mediaProjection|dataSync" android:process=":svcstub1" />
-        <receiver android:name="com.sanbuff.stub.StubReceiverSvc1" android:exported="true" android:process=":svcstub1" />
-        <service android:name="com.sanbuff.stub.StubServiceSvc2" android:exported="false" android:foregroundServiceType="mediaProjection|dataSync" android:process=":svcstub2" />
-        <receiver android:name="com.sanbuff.stub.StubReceiverSvc2" android:exported="true" android:process=":svcstub2" />
-        <service android:name="com.sanbuff.stub.StubServiceSvc3" android:exported="false" android:foregroundServiceType="mediaProjection|dataSync" android:process=":svcstub3" />
-        <receiver android:name="com.sanbuff.stub.StubReceiverSvc3" android:exported="true" android:process=":svcstub3" />
-        <service android:name="com.sanbuff.stub.StubServiceSvc4" android:exported="false" android:foregroundServiceType="mediaProjection|dataSync" android:process=":svcstub4" />
-        <receiver android:name="com.sanbuff.stub.StubReceiverSvc4" android:exported="true" android:process=":svcstub4" />
-        <service android:name="com.sanbuff.stub.StubServiceSvc5" android:exported="false" android:foregroundServiceType="mediaProjection|dataSync" android:process=":svcstub5" />
-        <receiver android:name="com.sanbuff.stub.StubReceiverSvc5" android:exported="true" android:process=":svcstub5" />
-        <service android:name="com.sanbuff.stub.StubServiceSvc6" android:exported="false" android:foregroundServiceType="mediaProjection|dataSync" android:process=":svcstub6" />
-        <receiver android:name="com.sanbuff.stub.StubReceiverSvc6" android:exported="true" android:process=":svcstub6" />
-        <service android:name="com.sanbuff.stub.StubServiceSvc7" android:exported="false" android:foregroundServiceType="mediaProjection|dataSync" android:process=":svcstub7" />
-        <receiver android:name="com.sanbuff.stub.StubReceiverSvc7" android:exported="true" android:process=":svcstub7" />
-        <service android:name="com.sanbuff.stub.StubServiceSvc8" android:exported="false" android:foregroundServiceType="mediaProjection|dataSync" android:process=":svcstub8" />
-        <receiver android:name="com.sanbuff.stub.StubReceiverSvc8" android:exported="true" android:process=":svcstub8" />
-        <service android:name="com.sanbuff.stub.StubServiceSvc9" android:exported="false" android:foregroundServiceType="mediaProjection|dataSync" android:process=":svcstub9" />
-        <receiver android:name="com.sanbuff.stub.StubReceiverSvc9" android:exported="true" android:process=":svcstub9" />
-        <service android:name="com.sanbuff.stub.StubServiceSvc10" android:exported="false" android:foregroundServiceType="mediaProjection|dataSync" android:process=":svcstub10" />
-        <receiver android:name="com.sanbuff.stub.StubReceiverSvc10" android:exported="true" android:process=":svcstub10" />
+        <service android:name="com.sanbuff.sdk.stub.StubServiceSvc1" android:exported="false" android:foregroundServiceType="mediaProjection|dataSync" android:process=":svcstub1" />
+        <receiver android:name="com.sanbuff.sdk.stub.StubReceiverSvc1" android:exported="true" android:process=":svcstub1" />
+        <service android:name="com.sanbuff.sdk.stub.StubServiceSvc2" android:exported="false" android:foregroundServiceType="mediaProjection|dataSync" android:process=":svcstub2" />
+        <receiver android:name="com.sanbuff.sdk.stub.StubReceiverSvc2" android:exported="true" android:process=":svcstub2" />
+        <service android:name="com.sanbuff.sdk.stub.StubServiceSvc3" android:exported="false" android:foregroundServiceType="mediaProjection|dataSync" android:process=":svcstub3" />
+        <receiver android:name="com.sanbuff.sdk.stub.StubReceiverSvc3" android:exported="true" android:process=":svcstub3" />
+        <service android:name="com.sanbuff.sdk.stub.StubServiceSvc4" android:exported="false" android:foregroundServiceType="mediaProjection|dataSync" android:process=":svcstub4" />
+        <receiver android:name="com.sanbuff.sdk.stub.StubReceiverSvc4" android:exported="true" android:process=":svcstub4" />
+        <service android:name="com.sanbuff.sdk.stub.StubServiceSvc5" android:exported="false" android:foregroundServiceType="mediaProjection|dataSync" android:process=":svcstub5" />
+        <receiver android:name="com.sanbuff.sdk.stub.StubReceiverSvc5" android:exported="true" android:process=":svcstub5" />
+        <service android:name="com.sanbuff.sdk.stub.StubServiceSvc6" android:exported="false" android:foregroundServiceType="mediaProjection|dataSync" android:process=":svcstub6" />
+        <receiver android:name="com.sanbuff.sdk.stub.StubReceiverSvc6" android:exported="true" android:process=":svcstub6" />
+        <service android:name="com.sanbuff.sdk.stub.StubServiceSvc7" android:exported="false" android:foregroundServiceType="mediaProjection|dataSync" android:process=":svcstub7" />
+        <receiver android:name="com.sanbuff.sdk.stub.StubReceiverSvc7" android:exported="true" android:process=":svcstub7" />
+        <service android:name="com.sanbuff.sdk.stub.StubServiceSvc8" android:exported="false" android:foregroundServiceType="mediaProjection|dataSync" android:process=":svcstub8" />
+        <receiver android:name="com.sanbuff.sdk.stub.StubReceiverSvc8" android:exported="true" android:process=":svcstub8" />
+        <service android:name="com.sanbuff.sdk.stub.StubServiceSvc9" android:exported="false" android:foregroundServiceType="mediaProjection|dataSync" android:process=":svcstub9" />
+        <receiver android:name="com.sanbuff.sdk.stub.StubReceiverSvc9" android:exported="true" android:process=":svcstub9" />
+        <service android:name="com.sanbuff.sdk.stub.StubServiceSvc10" android:exported="false" android:foregroundServiceType="mediaProjection|dataSync" android:process=":svcstub10" />
+        <receiver android:name="com.sanbuff.sdk.stub.StubReceiverSvc10" android:exported="true" android:process=":svcstub10" />
 
         <!-- ===== 纯 receiver 池 10 进程（:rcvstub1..10）：目标那个进程只声明了 receiver（无 service）时用 ===== -->
-        <receiver android:name="com.sanbuff.stub.StubReceiverRcv1" android:exported="true" android:process=":rcvstub1" />
-        <receiver android:name="com.sanbuff.stub.StubReceiverRcv2" android:exported="true" android:process=":rcvstub2" />
-        <receiver android:name="com.sanbuff.stub.StubReceiverRcv3" android:exported="true" android:process=":rcvstub3" />
-        <receiver android:name="com.sanbuff.stub.StubReceiverRcv4" android:exported="true" android:process=":rcvstub4" />
-        <receiver android:name="com.sanbuff.stub.StubReceiverRcv5" android:exported="true" android:process=":rcvstub5" />
-        <receiver android:name="com.sanbuff.stub.StubReceiverRcv6" android:exported="true" android:process=":rcvstub6" />
-        <receiver android:name="com.sanbuff.stub.StubReceiverRcv7" android:exported="true" android:process=":rcvstub7" />
-        <receiver android:name="com.sanbuff.stub.StubReceiverRcv8" android:exported="true" android:process=":rcvstub8" />
-        <receiver android:name="com.sanbuff.stub.StubReceiverRcv9" android:exported="true" android:process=":rcvstub9" />
-        <receiver android:name="com.sanbuff.stub.StubReceiverRcv10" android:exported="true" android:process=":rcvstub10" />
+        <receiver android:name="com.sanbuff.sdk.stub.StubReceiverRcv1" android:exported="true" android:process=":rcvstub1" />
+        <receiver android:name="com.sanbuff.sdk.stub.StubReceiverRcv2" android:exported="true" android:process=":rcvstub2" />
+        <receiver android:name="com.sanbuff.sdk.stub.StubReceiverRcv3" android:exported="true" android:process=":rcvstub3" />
+        <receiver android:name="com.sanbuff.sdk.stub.StubReceiverRcv4" android:exported="true" android:process=":rcvstub4" />
+        <receiver android:name="com.sanbuff.sdk.stub.StubReceiverRcv5" android:exported="true" android:process=":rcvstub5" />
+        <receiver android:name="com.sanbuff.sdk.stub.StubReceiverRcv6" android:exported="true" android:process=":rcvstub6" />
+        <receiver android:name="com.sanbuff.sdk.stub.StubReceiverRcv7" android:exported="true" android:process=":rcvstub7" />
+        <receiver android:name="com.sanbuff.sdk.stub.StubReceiverRcv8" android:exported="true" android:process=":rcvstub8" />
+        <receiver android:name="com.sanbuff.sdk.stub.StubReceiverRcv9" android:exported="true" android:process=":rcvstub9" />
+        <receiver android:name="com.sanbuff.sdk.stub.StubReceiverRcv10" android:exported="true" android:process=":rcvstub10" />
 
         <!-- ===== AI agent：内置浏览器（主界面 AI 菜单打开） ===== -->
-        <activity android:name="com.vdesk.AgentBrowserActivity" android:exported="false" />
+        <activity android:name="com.sanbuff.vdesk.agent.AgentBrowserActivity" android:exported="false" />
+        <activity android:name="com.sanbuff.vdesk.agent.AgentChatActivity" android:exported="false"
+            android:windowSoftInputMode="adjustResize" />
+        <activity android:name="com.sanbuff.vdesk.ui.CleanCacheActivity" android:exported="false" />
+        <activity android:name="com.sanbuff.vdesk.ui.FloatFilePickActivity" android:exported="false"
+            android:theme="@android:style/Theme.Translucent.NoTitleBar"
+            android:taskAffinity="" android:excludeFromRecents="true" />
+        <service android:name="com.sanbuff.vdesk.agent.AgentChatFloatService" android:exported="false" />
 
         <!-- ===== MediaProjection 虚拟显示 + SurfaceView ===== -->
-        <service android:name="com.vdesk.ProjectionService" android:exported="false"
+        <service android:name="com.sanbuff.vdesk.media.ProjectionService" android:exported="false"
                  android:foregroundServiceType="mediaProjection|dataSync" />
+        <service android:name="com.sanbuff.vdesk.media.ScreenRecordService" android:exported="false"
+                 android:foregroundServiceType="mediaProjection" />
 
         <!-- ===== AI agent：主进程浮窗（前台服务）+ 控制器通道 ===== -->
-        <service android:name="com.vdesk.AgentOverlayService" android:exported="false" />
-        <receiver android:name="com.vdesk.AgentOverlayReceiver" android:exported="true">
+        <service android:name="com.sanbuff.vdesk.agent.AgentOverlayService" android:exported="false" />
+        <service android:name="com.sanbuff.vdesk.agent.AgentDockService" android:exported="false" />
+        <receiver android:name="com.sanbuff.vdesk.agent.AgentOverlayReceiver" android:exported="true">
             <intent-filter>
-                <action android:name="com.vdesk.AGENT_OVERLAY" />
+                <action android:name="com.sanbuff.vdesk.AGENT_OVERLAY" />
             </intent-filter>
         </receiver>
 
-        <receiver android:name="com.vdesk.AgentChannelReceiver" android:exported="true">
+        <receiver android:name="com.sanbuff.vdesk.agent.AgentChannelReceiver" android:exported="true">
             <intent-filter>
-                <action android:name="com.vdesk.AGENT_CHAN_TEST" />
+                <action android:name="com.sanbuff.vdesk.AGENT_CHAN_TEST" />
             </intent-filter>
         </receiver>
 
         <!-- 包安装/卸载 → 维护 pathMode=PATH_SYSTEM 的可用性（业务策略在主进程；
              sys 路径本身是派生数据，由目标进程启动时向真 PM 现查）。 -->
-        <receiver android:name="com.vdesk.AppConfigReceiver" android:exported="false">
+        <receiver android:name="com.sanbuff.vdesk.app.AppConfigReceiver" android:exported="false">
             <intent-filter>
                 <action android:name="android.intent.action.PACKAGE_ADDED" />
                 <action android:name="android.intent.action.PACKAGE_REPLACED" />

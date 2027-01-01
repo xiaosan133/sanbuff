@@ -1,0 +1,243 @@
+{
+  "page_info": {
+    "kind": "base",
+    "site": "*",
+    "goal": "页面信息压缩：标题/地址/可视交互元素(带坐标)/正文摘要；参数=最多条数",
+    "fields": [],
+    "status": "ok",
+    "version": 1,
+    "updated": 0,
+    "platform": "browser"
+  },
+  "click_text": {
+    "kind": "base",
+    "site": "*",
+    "goal": "按文本点任意元素（含 div/span，先精确后包含）；参数=文本",
+    "fields": [],
+    "status": "ok",
+    "version": 2,
+    "updated": 0,
+    "platform": "browser"
+  },
+  "fill_field": {
+    "kind": "base",
+    "site": "*",
+    "goal": "把参数写进当前输入框/富文本编辑器（先清空）",
+    "fields": [],
+    "status": "ok",
+    "version": 1,
+    "updated": 0,
+    "platform": "browser"
+  },
+  "find_by_text": {
+    "kind": "base",
+    "site": "*",
+    "goal": "文本→元素：返回选择器+中心坐标，用于回读/复核",
+    "fields": [],
+    "status": "ok",
+    "version": 1,
+    "updated": 0,
+    "platform": "browser"
+  },
+  "zhihu_search": {
+    "kind": "use",
+    "site": "www.zhihu.com",
+    "goal": "在知乎搜索关键词（参数=关键词）",
+    "fields": [],
+    "status": "ok",
+    "version": 2,
+    "updated": 0,
+    "verify": "url:zhihu.com/search",
+    "platform": "browser"
+  },
+  "zhihu_open_question": {
+    "kind": "use",
+    "site": "www.zhihu.com",
+    "goal": "在搜索结果里点开第 N 个问题（参数=N，默认 0）",
+    "fields": [],
+    "status": "ok",
+    "version": 2,
+    "updated": 0,
+    "verify": "selector:.QuestionHeader-title",
+    "platform": "browser"
+  },
+  "zhihu_answer": {
+    "kind": "use",
+    "site": "www.zhihu.com",
+    "goal": "在回答编辑器写入参数文本（调用 base fill_field）",
+    "fields": [],
+    "status": "ok",
+    "version": 1,
+    "updated": 0,
+    "platform": "browser"
+  },
+  "zhihu_publish": {
+    "kind": "use",
+    "site": "www.zhihu.com",
+    "goal": "点击发布/发布回答按钮（参数可指定按钮文本）",
+    "fields": [],
+    "status": "ok",
+    "version": 2,
+    "updated": 0,
+    "verify": "changed",
+    "platform": "browser"
+  },
+  "v_tap": {
+    "kind": "use",
+    "platform": "virtual",
+    "lang": "lua",
+    "site": "*",
+    "goal": "在虚拟目标上按坐标轻点（参数=x y；Lua 技能，目标进程内执行）",
+    "fields": [],
+    "status": "ok",
+    "version": 3,
+    "updated": 0,
+    "role": "action"
+  },
+  "v_click": {
+    "kind": "use",
+    "platform": "virtual",
+    "lang": "lua",
+    "site": "*",
+    "goal": "点击 dump 里的节点（参数=节点号）",
+    "fields": [],
+    "status": "ok",
+    "version": 3,
+    "updated": 0,
+    "params": [
+      "i"
+    ],
+    "aliases": [
+      "点击",
+      "tap"
+    ],
+    "role": "action"
+  },
+  "v_fill": {
+    "kind": "use",
+    "platform": "virtual",
+    "lang": "lua",
+    "site": "*",
+    "goal": "把文本写进该节点输入框（参数=节点号 文本）",
+    "fields": [],
+    "status": "ok",
+    "version": 3,
+    "updated": 0,
+    "params": [
+      "i",
+      "text"
+    ],
+    "aliases": [
+      "输入",
+      "填",
+      "type"
+    ],
+    "role": "action"
+  },
+  "v_swipe": {
+    "kind": "use",
+    "platform": "virtual",
+    "lang": "lua",
+    "site": "*",
+    "goal": "滑动（参数=x1 y1 x2 y2 [ms]）",
+    "fields": [],
+    "status": "ok",
+    "version": 2,
+    "updated": 0,
+    "params": [
+      "x1",
+      "y1",
+      "x2",
+      "y2",
+      "ms"
+    ],
+    "role": "action"
+  },
+  "v_back": {
+    "kind": "use",
+    "platform": "virtual",
+    "lang": "lua",
+    "site": "*",
+    "goal": "系统返回",
+    "fields": [],
+    "status": "ok",
+    "version": 3,
+    "updated": 0,
+    "params": [],
+    "aliases": [
+      "返回",
+      "return",
+      "back"
+    ],
+    "role": "action"
+  },
+  "v_click_text": {
+    "kind": "use",
+    "platform": "virtual",
+    "lang": "lua",
+    "site": "*",
+    "goal": "按文本找节点并点击（参数=文本）",
+    "fields": [],
+    "status": "ok",
+    "version": 2,
+    "updated": 0,
+    "params": [
+      "text"
+    ],
+    "role": "action"
+  },
+  "v_tap_text": {
+    "kind": "use",
+    "platform": "virtual",
+    "lang": "lua",
+    "site": "*",
+    "goal": "按文本找节点并按坐标轻点（参数=文本）",
+    "fields": [],
+    "status": "ok",
+    "version": 2,
+    "updated": 0,
+    "params": [
+      "text"
+    ],
+    "role": "action"
+  },
+  "v_clear": {
+    "kind": "use",
+    "platform": "virtual",
+    "lang": "lua",
+    "site": "*",
+    "goal": "清空输入框（参数=节点号）",
+    "fields": [],
+    "status": "ok",
+    "version": 2,
+    "updated": 0,
+    "params": [
+      "i"
+    ],
+    "role": "action"
+  },
+  "save_media": {
+    "kind": "base",
+    "site": "*",
+    "goal": "媒体 URL 分段下载+合并并校验（ftyp）",
+    "fields": [],
+    "status": "ok",
+    "version": 2,
+    "updated": 0,
+    "platform": "virtual",
+    "lang": "lua",
+    "role": "action"
+  },
+  "dy_video_save": {
+    "kind": "use",
+    "site": "douyin",
+    "goal": "从抓包取第一条视频 URL → 调 base 技能 save_media 下载",
+    "fields": [],
+    "status": "ok",
+    "version": 2,
+    "updated": 0,
+    "platform": "virtual",
+    "lang": "lua",
+    "role": "action"
+  }
+}

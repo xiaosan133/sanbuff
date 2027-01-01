@@ -27,45 +27,30 @@
             android:layout_marginTop="@dimen/sp_1"
             android:layout_marginBottom="@dimen/sp_4" />
 
-        <TextView
-            style="@style/VDesk.ItemTitle"
+        <LinearLayout
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:text="应用别名" />
+            android:orientation="horizontal"
+            android:gravity="center_vertical">
 
-        <EditText
-            android:id="@+id/alias"
-            style="@style/VDesk.Input"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="@dimen/sp_1"
-            android:hint="新名称"
-            android:inputType="text"
-            android:maxLines="1"
-            android:singleLine="true" />
+            <TextView
+                style="@style/VDesk.ItemTitle"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="应用别名" />
 
-        <TextView
-            style="@style/VDesk.ItemTitle"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="@dimen/sp_6"
-            android:text="设备档案功能" />
-
-        <Switch
-            android:id="@+id/swUseProxy"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="@dimen/sp_1"
-            android:text="使用设备代理（设备编辑页配置）"
-            android:textSize="14sp" />
-
-        <TextView
-            android:id="@+id/proxyNote"
-            style="@style/VDesk.SectionNote"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="@dimen/sp_1"
-            android:text="代理的具体值在「虚拟设备 → 编辑」里按设备配置；这里只决定本应用是否启用。" />
+            <EditText
+                android:id="@+id/alias"
+                style="@style/VDesk.Input"
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_weight="1"
+                android:layout_marginLeft="@dimen/sp_2"
+                android:hint="新名称"
+                android:inputType="text"
+                android:maxLines="1"
+                android:singleLine="true" />
+        </LinearLayout>
 
         <TextView
             style="@style/VDesk.ItemTitle"
@@ -166,27 +151,33 @@
             android:layout_marginTop="@dimen/sp_1"
             android:text="Native Hook 依赖定制版本，暂不可用。" />
 
-        <TextView
-            style="@style/VDesk.ItemTitle"
+        <LinearLayout
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:layout_marginTop="@dimen/sp_6"
-            android:text="启动优化（实验）" />
+            android:orientation="horizontal"
+            android:gravity="center_vertical">
 
-        <Switch
-            android:id="@+id/swNoVerify"
+            <TextView
+                style="@style/VDesk.ItemTitle"
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_weight="1"
+                android:text="启动优化" />
+
+            <Switch
+                android:id="@+id/swNoVerify"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:contentDescription="跳过 ART 类校验" />
+        </LinearLayout>
+
+        <LinearLayout
+            android:id="@+id/pluginForms"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_marginTop="@dimen/sp_1"
-            android:text="跳过 ART 类校验"
-            android:textSize="14sp" />
-
-        <TextView
-            style="@style/VDesk.SectionNote"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="@dimen/sp_1"
-            android:text="建议仅对确认稳定的应用开启。" />
+            android:layout_marginTop="@dimen/sp_4"
+            android:orientation="vertical" />
 
         <Button
             android:id="@+id/btnSave"

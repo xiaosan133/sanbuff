@@ -1,12 +1,10 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- 主界面：顶栏（标题 + 设备 chip）/ 垂直滚动图标网格 / 底部 Dock。
-     原来这里是 HorizontalScrollView 套多页 GridView（不吸附、无页码、每次 onResume 全量重建），
-     2026-09-29 换成单个垂直 GridView —— 本身就是垂直滚动，多行自然排下去。 -->
+<!-- 主界面：品牌顶栏（Logo + 标题 + 设备 chip）/ 图标网格 / 悬浮 Dock。 -->
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
     android:orientation="vertical"
-    android:background="@color/vdesk_bg">
+    android:background="@drawable/bg_page">
 
     <LinearLayout
         android:layout_width="match_parent"
@@ -16,19 +14,41 @@
         android:paddingLeft="@dimen/sp_4"
         android:paddingRight="@dimen/sp_4">
 
-        <TextView
-            android:id="@+id/title"
-            style="@style/VDesk.PageTitle"
+        <ImageView
+            android:layout_width="36dp"
+            android:layout_height="36dp"
+            android:layout_marginRight="@dimen/sp_3"
+            android:contentDescription="@string/app_name"
+            android:src="@drawable/ic_brand_mark" />
+
+        <LinearLayout
             android:layout_width="0dp"
             android:layout_height="wrap_content"
             android:layout_weight="1"
-            android:text="@string/main_title" />
+            android:orientation="vertical">
+
+            <TextView
+                android:id="@+id/title"
+                style="@style/VDesk.PageTitle"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="@string/main_title" />
+
+            <TextView
+                style="@style/VDesk.PageSub"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="1dp"
+                android:text="Android 虚拟桌面 · AI 助手" />
+        </LinearLayout>
 
         <TextView
             android:id="@+id/deviceBadge"
             style="@style/VDesk.Chip"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
+            android:drawableStart="@drawable/ic_dot_online"
+            android:drawablePadding="6dp"
             android:text="设备" />
     </LinearLayout>
 
@@ -57,14 +77,20 @@
         <LinearLayout
             android:id="@+id/emptyHint"
             android:layout_width="match_parent"
-            android:layout_height="match_parent"
-            android:orientation="vertical"
+            android:layout_height="wrap_content"
+            android:layout_gravity="center"
+            android:layout_marginLeft="28dp"
+            android:layout_marginRight="28dp"
+            android:background="@drawable/bg_empty_card"
+            android:elevation="6dp"
             android:gravity="center"
+            android:orientation="vertical"
+            android:padding="28dp"
             android:visibility="gone">
 
             <ImageView
-                android:layout_width="72dp"
-                android:layout_height="72dp"
+                android:layout_width="88dp"
+                android:layout_height="88dp"
                 android:contentDescription="@string/app_name"
                 android:src="@drawable/ic_empty" />
 
@@ -74,13 +100,15 @@
                 android:layout_marginTop="@dimen/sp_4"
                 android:text="桌面还是空的"
                 android:textColor="@color/vdesk_text"
-                android:textSize="16sp" />
+                android:textSize="20sp"
+                android:textStyle="bold" />
 
             <TextView
                 style="@style/VDesk.SectionNote"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:layout_marginTop="@dimen/sp_1"
+                android:gravity="center"
                 android:text="导入手机里的应用，在虚拟设备上运行" />
 
             <Button
@@ -89,25 +117,23 @@
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:layout_marginTop="@dimen/sp_6"
+                android:minWidth="180dp"
                 android:paddingLeft="@dimen/sp_6"
                 android:paddingRight="@dimen/sp_6"
                 android:text="添加应用" />
         </LinearLayout>
     </FrameLayout>
 
-    <View
-        android:layout_width="match_parent"
-        android:layout_height="@dimen/stroke_hairline"
-        android:background="@color/vdesk_divider" />
-
     <LinearLayout
         android:layout_width="match_parent"
         android:layout_height="@dimen/dock_height"
+        android:layout_marginLeft="@dimen/sp_3"
+        android:layout_marginRight="@dimen/sp_3"
+        android:layout_marginBottom="@dimen/sp_3"
+        android:background="@drawable/bg_dock"
+        android:elevation="8dp"
         android:orientation="horizontal"
-        android:paddingLeft="@dimen/sp_2"
-        android:paddingRight="@dimen/sp_2"
-        android:paddingTop="@dimen/sp_1"
-        android:paddingBottom="@dimen/sp_1">
+        android:padding="@dimen/sp_1">
 
         <Button
             android:id="@+id/btnAdd"

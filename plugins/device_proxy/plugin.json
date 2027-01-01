@@ -1,0 +1,13 @@
+{
+  "name": "设备代理",
+  "version": "1.0.3",
+  "runtime": [
+    "target"
+  ],
+  "placements": [
+    "app_settings"
+  ],
+  "icon": "icon.png",
+  "ui": "ui/index.html",
+  "docs": "设备代理（target 进程 Lua 插件）：在「应用设置」启用本插件后，目标应用启动时按当前虚拟设备档案的 HTTP 代理（IP/端口）生效。点击桌面「设备代理」图标打开个性化设置页，可按设备配置代理，默认选中当前设备；修改后重启目标应用生效。"
+}

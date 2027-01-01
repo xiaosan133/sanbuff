@@ -1,0 +1,57 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- 授权管理：逐项授权列表（每个权限一张卡片，点击单独触发系统授权）。 -->
+<ScrollView xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:background="@drawable/bg_page"
+    android:fillViewport="true"
+    android:scrollbars="none">
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:orientation="vertical"
+        android:paddingBottom="@dimen/sp_6">
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="vertical"
+            android:paddingLeft="@dimen/sp_4"
+            android:paddingRight="@dimen/sp_4"
+            android:paddingTop="@dimen/sp_3"
+            android:paddingBottom="@dimen/sp_2">
+
+            <TextView
+                style="@style/VDesk.PageTitle"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="授权管理" />
+
+            <TextView
+                style="@style/VDesk.PageSub"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="2dp"
+                android:text="点击右侧按钮逐项授权；取消授权会跳转系统设置页" />
+
+            <TextView
+                android:id="@+id/permHint"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="@dimen/sp_2"
+                android:textColor="@color/vdesk_warn"
+                android:textSize="12sp"
+                android:visibility="gone" />
+        </LinearLayout>
+
+        <LinearLayout
+            android:id="@+id/permList"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="vertical"
+            android:paddingLeft="@dimen/sp_4"
+            android:paddingRight="@dimen/sp_4"
+            android:paddingTop="@dimen/sp_2" />
+    </LinearLayout>
+</ScrollView>

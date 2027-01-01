@@ -1,0 +1,9 @@
+{
+  "url": "https://www.bilibili.com",
+  "aliases": ["bilibili", "bili", "b站", "B站"],
+  "keywords": ["b站", "bilibili", "哔哩哔哩"],
+  "requiresLogin": false,
+  "skills": [],
+  "notes": "搜索 /search?keyword=<关键词>；播放页地址 /video/BVxxxx",
+  "version": 1
+}

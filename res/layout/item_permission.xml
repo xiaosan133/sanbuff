@@ -1,0 +1,88 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- 授权管理单项：标题/说明/状态 + 授权/取消授权按钮。 -->
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:layout_marginBottom="@dimen/sp_2"
+    android:background="@drawable/bg_card"
+    android:gravity="center_vertical"
+    android:orientation="horizontal"
+    android:padding="@dimen/sp_3">
+
+    <LinearLayout
+        android:layout_width="0dp"
+        android:layout_height="wrap_content"
+        android:layout_weight="1"
+        android:orientation="vertical">
+
+        <TextView
+            android:id="@+id/permTitle"
+            style="@style/VDesk.ItemTitle"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content" />
+
+        <TextView
+            android:id="@+id/permDesc"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="2dp"
+            android:maxLines="2"
+            android:textColor="@color/vdesk_text_dim"
+            android:textSize="12sp" />
+
+        <TextView
+            android:id="@+id/permStatus"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="4dp"
+            android:textColor="@color/vdesk_text_dim"
+            android:textSize="12sp" />
+
+        <TextView
+            android:id="@+id/permTag"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="4dp"
+            android:background="@drawable/bg_chip"
+            android:paddingLeft="@dimen/sp_2"
+            android:paddingRight="@dimen/sp_2"
+            android:paddingTop="2dp"
+            android:paddingBottom="2dp"
+            android:text="目标应用需要"
+            android:textColor="@color/vdesk_warn"
+            android:textSize="11sp"
+            android:visibility="gone" />
+    </LinearLayout>
+
+    <Button
+        android:id="@+id/permAuth"
+        android:layout_width="wrap_content"
+        android:layout_height="32dp"
+        android:layout_marginLeft="@dimen/sp_2"
+        android:background="@drawable/bg_chip"
+        android:minWidth="0dp"
+        android:minHeight="0dp"
+        android:paddingLeft="@dimen/sp_3"
+        android:paddingRight="@dimen/sp_3"
+        android:stateListAnimator="@null"
+        android:text="授权"
+        android:textAllCaps="false"
+        android:textColor="@color/vdesk_accent"
+        android:textSize="12sp" />
+
+    <Button
+        android:id="@+id/permRevoke"
+        android:layout_width="wrap_content"
+        android:layout_height="32dp"
+        android:layout_marginLeft="@dimen/sp_1"
+        android:background="@drawable/bg_chip"
+        android:minWidth="0dp"
+        android:minHeight="0dp"
+        android:paddingLeft="@dimen/sp_3"
+        android:paddingRight="@dimen/sp_3"
+        android:stateListAnimator="@null"
+        android:text="取消授权"
+        android:textAllCaps="false"
+        android:textColor="@color/vdesk_warn"
+        android:textSize="12sp" />
+</LinearLayout>

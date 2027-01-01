@@ -1,0 +1,35 @@
+{
+  "name": "dsh-sanbuff",
+  "version": "0.1.0",
+  "description": "Sanbuff vdesk plugin for DeepSeek Harness (web): account login, device list, DSH HTTP gateway and WebRTC tunnel auto-connect",
+  "type": "module",
+  "main": "lib/index.js",
+  "exports": {
+    ".": "./lib/index.js",
+    "./cordis.patch.yml": "./cordis.patch.yml",
+    "./package.json": "./package.json"
+  },
+  "files": [
+    "lib/index.js",
+    "cordis.patch.yml",
+    "README.md"
+  ],
+  "dsh": {
+    "bundle": {
+      "patch": "./cordis.patch.yml"
+    }
+  },
+  "engines": {
+    "node": ">=20",
+    "dsh": ">=0.2.2-rc.1 <0.4.0"
+  },
+  "peerDependencies": {
+    "@deepseek-ai/cordis": ">=4.1.0 <5",
+    "@deepseek-ai/dsh-tools": ">=0.2.2-rc.1 <0.4.0"
+  },
+  "license": "MIT",
+  "dependencies": {
+    "node-datachannel": "^0.33.7",
+    "ws": "^8.23.4"
+  }
+}

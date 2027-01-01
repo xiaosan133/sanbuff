@@ -1,0 +1,160 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>设备代理 · 个性化设置</title>
+<style>
+:root{--bg:#0f1420;--panel:#171e2e;--line:#263147;--txt:#e6edf7;--dim:#8a98b3;--acc:#38bdf8}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--txt);font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,"PingFang SC","Microsoft YaHei",sans-serif;font-size:14px}
+.wrap{max-width:760px;margin:0 auto;padding:16px 14px 60px}
+.hero{display:flex;align-items:center;gap:12px;padding:14px;border:1px solid var(--line);border-radius:14px;background:linear-gradient(135deg,#17233a,#121826);margin-bottom:14px}
+.hero img{width:54px;height:54px;border-radius:12px}
+.hero h1{margin:0;font-size:18px}
+.hero p{margin:4px 0 0;color:var(--dim);font-size:12px}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:14px;margin-bottom:14px}
+.card h2{margin:0 0 10px;font-size:15px;color:#fff}
+.hint{color:var(--dim);font-size:12px;line-height:1.65;margin:0 0 10px}
+.row{display:flex;align-items:center;gap:10px;margin-bottom:10px;flex-wrap:wrap}
+label.lbl{color:var(--dim);font-size:12px;min-width:64px}
+input[type=number],input[type=text],select{background:#0d1322;color:var(--txt);border:1px solid var(--line);border-radius:8px;padding:8px 10px;font-size:13px;outline:none;min-width:0;flex:1}
+input[type=text]:focus,input[type=number]:focus,select:focus{border-color:var(--acc)}
+.btns{display:flex;gap:10px;flex-wrap:wrap}
+button{border:0;border-radius:9px;padding:10px 16px;font-size:13px;font-weight:600;cursor:pointer}
+.primary{background:var(--acc);color:#072133}
+.ghost{background:#1f2a40;color:var(--txt);border:1px solid var(--line)}
+.msg{min-height:18px;font-size:12px;color:var(--dim);margin-top:8px}
+.msg.ok{color:#4ade80}.msg.err{color:#f87171}
+.switch{position:relative;display:inline-block;width:40px;height:22px}
+.switch input{opacity:0;width:0;height:0}
+.slider{position:absolute;cursor:pointer;inset:0;background:#2a3449;transition:.2s;border-radius:22px}
+.slider:before{position:absolute;content:"";height:16px;width:16px;left:3px;top:3px;background:#fff;transition:.2s;border-radius:50%}
+.switch input:checked + .slider{background:var(--acc)}
+.switch input:checked + .slider:before{transform:translateX(18px)}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="hero">
+    <img src="../icon.png" alt="logo" onerror="this.style.display='none'">
+    <div>
+      <h1 id="pname">设备代理</h1>
+      <p id="pver">加载中…</p>
+    </div>
+  </div>
+
+  <div class="card">
+    <h2>设备选择</h2>
+    <p class="hint">选择要配置代理的虚拟设备（默认当前设备）。每个设备一份 HTTP 代理配置；目标应用在「应用设置」启用本插件后，按该应用运行所在设备的代理配置生效。</p>
+    <div class="row">
+      <label class="lbl">虚拟设备</label>
+      <select id="device"></select>
+    </div>
+  </div>
+
+  <div class="card">
+    <h2>代理配置</h2>
+    <div class="row">
+      <label class="lbl">启用代理</label>
+      <label class="switch"><input type="checkbox" id="enabled"><span class="slider"></span></label>
+    </div>
+    <div class="row">
+      <label class="lbl">主机</label>
+      <input type="text" id="host" placeholder="代理 IP / 主机，如 192.168.1.10">
+    </div>
+    <div class="row">
+      <label class="lbl">端口</label>
+      <input type="number" id="port" placeholder="1 - 65535">
+    </div>
+    <p class="hint">HTTP/HTTPS 代理；修改保存后，需重启目标应用生效（「应用设置」里需启用「设备代理」插件）。</p>
+    <div class="btns">
+      <button class="primary" id="save">保存</button>
+      <button class="ghost" id="reload">重新读取</button>
+    </div>
+    <div class="msg" id="msg"></div>
+  </div>
+</div>
+<script>
+(function(){
+  'use strict';
+  var B = window.VDeskPlugin;
+  var $ = function(id){ return document.getElementById(id); };
+  var devices = [];
+  var cfg = {};
+  function setMsg(t, cls){
+    var m = $('msg'); m.textContent = t || ''; m.className = 'msg' + (cls ? ' ' + cls : '');
+  }
+  function curDevice(){
+    var id = $('device').value;
+    for (var i = 0; i < devices.length; i++) if (devices[i].id === id) return devices[i];
+    return null;
+  }
+  function fillFields(){
+    var d = curDevice();
+    if (!d) return;
+    $('enabled').checked = !!cfg[d.id + '_proxy_enabled'];
+    $('host').value = cfg[d.id + '_proxy_host'] || '';
+    var pt = parseInt(cfg[d.id + '_proxy_port'], 10);
+    $('port').value = pt > 0 ? String(pt) : '';
+  }
+  function load(keepId){
+    if (!B) { setMsg('VDeskPlugin bridge 不可用', 'err'); return; }
+    try {
+      var info = {};
+      try { info = JSON.parse(B.getInfo() || '{}'); } catch(e) {}
+      $('pname').textContent = info.name || '设备代理';
+      $('pver').textContent = '版本 ' + (info.version || '?') + (info.profile ? (' · 当前设备 ' + info.profile) : '');
+      try { cfg = JSON.parse(B.getConfig() || '{}'); } catch(e) { cfg = {}; }
+      var r = JSON.parse(B.getDevices() || '{}');
+      if (r && r.ok === false) { setMsg(r.error || '读取设备失败', 'err'); return; }
+      devices = (r && r.devices) || [];
+      var sel = $('device');
+      sel.innerHTML = '';
+      devices.forEach(function(d){
+        var o = document.createElement('option');
+        o.value = d.id;
+        o.textContent = d.id + ' · ' + (d.label || '') + (d.active ? '（当前）' : '');
+        sel.appendChild(o);
+      });
+      var want = keepId || (r && r.current) || (devices[0] && devices[0].id) || '';
+      var found = false;
+      devices.forEach(function(d){ if (d.id === want) found = true; });
+      if (found) sel.value = want;
+      fillFields();
+      setMsg('');
+    } catch (e) {
+      setMsg('加载失败: ' + e, 'err');
+    }
+  }
+  function save(){
+    var d = curDevice();
+    if (!d) { setMsg('请先选择设备', 'err'); return; }
+    if (!B) { setMsg('VDeskPlugin bridge 不可用', 'err'); return; }
+    var enabled = $('enabled').checked;
+    var host = $('host').value.trim();
+    var port = parseInt($('port').value, 10);
+    if (isNaN(port)) port = 0;
+    if (enabled && (!host || port <= 0 || port > 65535)) {
+      setMsg('启用代理时需填写主机和有效端口', 'err');
+      return;
+    }
+    try {
+      cfg[d.id + '_proxy_enabled'] = enabled;
+      cfg[d.id + '_proxy_host'] = host;
+      cfg[d.id + '_proxy_port'] = port;
+      var r = JSON.parse(B.saveConfig(JSON.stringify(cfg)) || '{}');
+      if (!r || r.ok === false) { setMsg((r && r.error) || '保存失败', 'err'); return; }
+      setMsg('已保存：' + d.id + (enabled ? (' 代理 ' + host + ':' + port) : ' 未启用代理'), 'ok');
+    } catch (e) {
+      setMsg('保存失败: ' + e, 'err');
+    }
+  }
+  $('device').addEventListener('change', function(){ fillFields(); setMsg(''); });
+  $('save').addEventListener('click', save);
+  $('reload').addEventListener('click', function(){ load($('device').value); });
+  load('');
+})();
+</script>
+</body>
+</html>

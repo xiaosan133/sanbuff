@@ -1,0 +1,9 @@
+{
+  "url": "https://www.douyin.com",
+  "aliases": ["douyin", "抖音"],
+  "keywords": ["抖音"],
+  "requiresLogin": true,
+  "skills": [],
+  "notes": "搜索 /search/<关键词>；视频页需要点击播放",
+  "version": 1
+}

@@ -1,0 +1,285 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#05070e">
+<meta http-equiv="Cache-Control" content="no-store">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%23060a14'/%3E%3Cpath d='M16 44 L32 14 L48 44' stroke='%2322d3ee' stroke-width='6' fill='none' stroke-linecap='round' stroke-linejoin='round'/%3E%3Cpath d='M24 34 H40' stroke='%23a78bfa' stroke-width='6' stroke-linecap='round'/%3E%3C/svg%3E">
+<title>SanBuff · 本地工作台</title>
+<style>
+  :root {
+    color-scheme: dark;
+    --bg: #05070e;
+    --side: #080d18;
+    --panel: #0a111e;
+    --input: rgba(7, 11, 22, .75);
+    --line: rgba(148, 163, 184, .14);
+    --line-2: rgba(148, 163, 184, .26);
+    --text: #eaf0fb;
+    --muted: #94a3b8;
+    --dim: #7d8b9c;
+    --cyan: #22d3ee;
+    --violet: #a78bfa;
+    --selected: rgba(34, 211, 238, .10);
+    --active-text: #67e8f9;
+  }
+  * { box-sizing: border-box; }
+  html, body { height: 100%; }
+  body {
+    margin: 0; height: 100vh; overflow: hidden; display: flex; flex-direction: column;
+    background: var(--bg); color: var(--text);
+    font: 13px/1.5 system-ui, -apple-system, "Segoe UI", "PingFang SC", "Microsoft YaHei", sans-serif;
+  }
+  /* ---- 顶部：SanBuff 站内导航 ---- */
+  .topnav { flex: 0 0 auto; background: rgba(8, 13, 24, .96); border-bottom: 1px solid var(--line); }
+  .topnav-inner { display: flex; align-items: center; gap: 14px; height: 52px; padding: 0 16px; }
+  .brand { display: flex; align-items: center; gap: 8px; flex: 0 0 auto; text-decoration: none;
+           color: var(--text); font-size: 14px; font-weight: 700; letter-spacing: .2px; white-space: nowrap; }
+  .brand svg { width: 26px; height: 26px; display: block; }
+  .brand em { font-style: normal; font-size: 11px; font-weight: 600; margin-left: 4px;
+              background: linear-gradient(110deg, #22d3ee 0%, #a78bfa 100%);
+              -webkit-background-clip: text; background-clip: text; color: transparent; }
+  .nav-links { display: flex; align-items: center; gap: 2px; flex: 1; min-width: 0;
+               overflow-x: auto; white-space: nowrap; scrollbar-width: none; -ms-overflow-style: none; }
+  .nav-links::-webkit-scrollbar { display: none; }
+  .nav-links a { flex: 0 0 auto; padding: 6px 8px; border-radius: 7px; text-decoration: none;
+                 color: var(--muted); font-size: 12px; }
+  .nav-links a:hover { color: var(--text); background: rgba(148, 163, 184, .10); }
+  .nav-links a.app { color: #c7d2fe; background: rgba(99, 102, 241, .10); }
+  .nav-links a.cta { color: var(--active-text); background: rgba(34, 211, 238, .08);
+                     box-shadow: inset 0 0 0 1px rgba(34, 211, 238, .25); }
+  /* ---- 外壳：左侧菜单 + 内容 iframe ---- */
+  .shell { flex: 1; min-height: 0; display: flex; }
+  .side { width: 152px; flex: 0 0 152px; background: var(--side); border-right: 1px solid var(--line);
+          display: flex; flex-direction: column; gap: 4px; padding: 12px 10px; overflow: auto; }
+  .side-title { font-size: 10px; letter-spacing: .14em; color: #5f6b7a; padding: 4px 8px 8px; }
+  .menu-btn { display: flex; align-items: center; gap: 9px; width: 100%; text-align: left;
+              background: transparent; color: #a8b3c2; border: 0; border-radius: 9px;
+              padding: 9px 10px; font-size: 12.5px; cursor: pointer; white-space: nowrap; }
+  .menu-btn svg { width: 16px; height: 16px; flex: 0 0 auto; opacity: .9; }
+  .menu-btn:hover { background: rgba(148, 163, 184, .08); color: var(--text); }
+  .menu-btn.active { background: var(--selected); color: var(--active-text);
+                     box-shadow: inset 0 0 0 1px rgba(34, 211, 238, .18); }
+  .menu-list { display: flex; flex-direction: column; gap: 4px; }
+  .menu-group { display: flex; flex-direction: column; gap: 2px; }
+  .menu-parent { justify-content: space-between; }
+  .menu-parent .chev { font-size: 10px; opacity: .65; transition: transform .15s; }
+  .menu-group.open .menu-parent .chev { transform: rotate(90deg); }
+  .submenu { display: none; flex-direction: column; gap: 2px; padding-left: 10px; }
+  .menu-group.open .submenu { display: flex; }
+  .menu-btn.sub { padding: 7px 9px; font-size: 12px; }
+  .menu-empty { padding: 8px 10px; font-size: 11px; color: #5f6b7a; }
+  .side-foot { margin-top: auto; padding: 8px 4px 2px; font-size: 10px; line-height: 1.6; color: #556274; }
+  .side-foot b { font-weight: 500; color: #8fa0b6; word-break: break-all; }
+  .main { flex: 1; min-width: 0; position: relative; display: flex; background: #0b0f16; }
+  #view { flex: 1; width: 100%; height: 100%; border: 0; background: #0e1217; }
+  @media (max-width: 720px) {
+    .topnav-inner { height: 46px; padding: 0 10px; gap: 10px; }
+    .brand { font-size: 13px; }
+    .brand svg { width: 22px; height: 22px; }
+    .nav-links a { font-size: 11px; padding: 5px 7px; }
+    .side { width: 88px; flex: 0 0 88px; padding: 10px 6px; }
+    .side-title { display: none; }
+    .menu-btn { flex-direction: column; gap: 4px; text-align: center; padding: 9px 2px;
+                font-size: 10.5px; line-height: 1.25; white-space: normal; }
+    .menu-btn svg { width: 18px; height: 18px; }
+    .submenu { padding-left: 0; }
+    .menu-btn.sub { padding: 7px 2px; font-size: 10px; }
+    .menu-parent .chev { display: none; }
+    .side-foot { display: none; }
+  }
+</style>
+</head>
+<body>
+<header class="topnav">
+  <div class="topnav-inner">
+    <a class="brand" href="https://www.sanbuff.com/" target="_blank" rel="noopener" aria-label="SanBuff 官网">
+      <svg viewBox="0 0 64 64" aria-hidden="true">
+        <defs>
+          <linearGradient id="g1" x1="0" y1="0" x2="1" y2="1">
+            <stop stop-color="#22d3ee"/><stop offset="1" stop-color="#818cf8"/>
+          </linearGradient>
+          <linearGradient id="g2" x1="0" y1="0" x2="1" y2="0">
+            <stop stop-color="#a78bfa"/><stop offset="1" stop-color="#22d3ee"/>
+          </linearGradient>
+        </defs>
+        <path d="M16 44 L32 14 L48 44" fill="none" stroke="url(#g1)" stroke-width="6"
+              stroke-linecap="round" stroke-linejoin="round"/>
+        <path d="M24 34 H40" stroke="url(#g2)" stroke-width="6" stroke-linecap="round"/>
+      </svg>
+      <span>SanBuff<em>三板斧</em></span>
+    </a>
+    <nav class="nav-links" aria-label="SanBuff 站内导航">
+      <a href="https://www.sanbuff.com/">首页</a>
+      <a href="https://www.sanbuff.com/#advantages">产品优势</a>
+      <a href="https://www.sanbuff.com/#capabilities">技术架构</a>
+      <a href="https://www.sanbuff.com/#scenes">应用场景</a>
+      <a href="https://www.sanbuff.com/#download">下载 APK</a>
+      <a href="https://www.sanbuff.com/pricing.html">积分充值</a>
+      <a href="https://www.sanbuff.com/rtc/" class="app" target="_blank" rel="noopener">PC 工作台</a>
+      <a href="https://www.sanbuff.com/device/" class="app" target="_blank" rel="noopener">任务广场</a>
+      <a href="https://www.sanbuff.com/" class="cta" target="_blank" rel="noopener">官网</a>
+    </nav>
+  </div>
+</header>
+<div class="shell">
+  <aside class="side">
+    <div class="side-title">菜单</div>
+    <div id="menu" class="menu-list"><div class="menu-empty">加载菜单…</div></div>
+    <div class="side-foot">SanBuff 本地服务<br><b id="hostAddr">—</b></div>
+  </aside>
+  <main class="main">
+    <iframe id="view" title="内容"></iframe>
+  </main>
+</div>
+<script>
+(function () {
+  'use strict';
+  var view = document.getElementById('view');
+  var menuEl = document.getElementById('menu');
+  var hostEl = document.getElementById('hostAddr');
+  if (hostEl) hostEl.textContent = location.host || ('127.0.0.1:' + (location.port || '3866'));
+  var routes = [];
+  var activePath = '';
+
+  var ICON_FILE = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" '
+    + 'stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'
+    + '<path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></svg>';
+  var ICON_PLUGIN = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" '
+    + 'stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'
+    + '<path d="M3 12h4l2.5-6 5 12L17 12h4"/></svg>';
+  var ICON_SETTINGS = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" '
+    + 'stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'
+    + '<circle cx="12" cy="12" r="3"/>'
+    + '<path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06'
+    + 'a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09'
+    + 'A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83'
+    + 'l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09'
+    + 'A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83'
+    + 'l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09'
+    + 'a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83'
+    + 'l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09'
+    + 'a1.65 1.65 0 0 0-1.51 1z"/></svg>';
+  var ICON_OTHER = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" '
+    + 'stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'
+    + '<circle cx="12" cy="12" r="3"/></svg>';
+
+  function normPath(p) {
+    if (!p) return '';
+    if (p.charAt(0) !== '/') p = '/' + p;
+    if (p.charAt(p.length - 1) !== '/') p += '/';
+    return p;
+  }
+  function findRoute(path) {
+    var want = normPath(path);
+    for (var i = 0; i < routes.length; i++) {
+      if (normPath(routes[i].path) === want) return routes[i];
+    }
+    return null;
+  }
+  function setActiveUI() {
+    var btns = menuEl.querySelectorAll('.menu-btn[data-path]');
+    for (var i = 0; i < btns.length; i++) {
+      btns[i].classList.toggle('active', btns[i].getAttribute('data-path') === activePath);
+    }
+    var groups = menuEl.querySelectorAll('.menu-group');
+    for (var g = 0; g < groups.length; g++) {
+      var hit = groups[g].querySelector('.menu-btn[data-path="' + activePath + '"]');
+      if (hit) groups[g].classList.add('open');
+    }
+  }
+  function loadRoute(path, pushHash) {
+    var r = findRoute(path);
+    if (!r) return;
+    activePath = normPath(r.path);
+    setActiveUI();
+    if (view.getAttribute('src') !== activePath) view.setAttribute('src', activePath);
+    if (pushHash !== false) {
+      try { history.replaceState(null, '', '#' + activePath); } catch (e) { location.hash = activePath; }
+    }
+  }
+  function makeBtn(r, isSub) {
+    var b = document.createElement('button');
+    b.type = 'button';
+    b.className = 'menu-btn' + (isSub ? ' sub' : '');
+    b.setAttribute('data-path', normPath(r.path));
+    var icon = document.createElement('span');
+    icon.style.display = 'inline-flex';
+    icon.innerHTML = isSub ? ICON_PLUGIN
+      : (r.group === 'file' ? ICON_FILE : (r.group === 'settings' ? ICON_SETTINGS : ICON_OTHER));
+    var label = document.createElement('span');
+    label.textContent = r.title || r.id || r.path;
+    b.append(icon, label);
+    b.addEventListener('click', function () { loadRoute(r.path); });
+    return b;
+  }
+  function renderMenu() {
+    menuEl.innerHTML = '';
+    var settings = [], files = [], plugins = [], others = [];
+    routes.forEach(function (r) {
+      if (!r || !r.path) return;
+      if (r.group === 'plugin') plugins.push(r);
+      else if (r.group === 'settings') settings.push(r);
+      else if (r.group === 'file') files.push(r);
+      else others.push(r);
+    });
+    settings.forEach(function (r) { menuEl.appendChild(makeBtn(r, false)); });
+    files.forEach(function (r) { menuEl.appendChild(makeBtn(r, false)); });
+    others.forEach(function (r) { menuEl.appendChild(makeBtn(r, false)); });
+    if (plugins.length) {
+      var grp = document.createElement('div');
+      grp.className = 'menu-group open';
+      var parent = document.createElement('button');
+      parent.type = 'button';
+      parent.className = 'menu-btn menu-parent';
+      var pIcon = document.createElement('span');
+      pIcon.style.display = 'inline-flex';
+      pIcon.innerHTML = ICON_PLUGIN;
+      var pLabel = document.createElement('span');
+      pLabel.textContent = '插件';
+      pLabel.style.flex = '1';
+      var chev = document.createElement('span');
+      chev.className = 'chev';
+      chev.textContent = '▸';
+      parent.append(pIcon, pLabel, chev);
+      parent.addEventListener('click', function () { grp.classList.toggle('open'); });
+      var sub = document.createElement('div');
+      sub.className = 'submenu';
+      plugins.forEach(function (r) { sub.appendChild(makeBtn(r, true)); });
+      grp.append(parent, sub);
+      menuEl.appendChild(grp);
+    }
+    if (!settings.length && !files.length && !plugins.length && !others.length) {
+      menuEl.innerHTML = '<div class="menu-empty">暂无可用菜单</div>';
+    }
+  }
+  function pickInitial() {
+    var h = '';
+    try { h = decodeURIComponent((location.hash || '').replace(/^#/, '')); } catch (e) { h = ''; }
+    if (h && findRoute(h)) return h;
+    var first = routes.filter(function (r) { return r.group === 'settings'; })[0]
+      || routes.filter(function (r) { return r.group === 'file'; })[0] || routes[0];
+    return first ? first.path : '';
+  }
+  window.addEventListener('hashchange', function () {
+    var h = '';
+    try { h = decodeURIComponent((location.hash || '').replace(/^#/, '')); } catch (e) { h = ''; }
+    if (h && findRoute(h)) loadRoute(h, false);
+  });
+  /* 菜单由宿主发现：/meta/routes 返回已注册路由（/file、/plugin/<id> 等）及 display name */
+  fetch('meta/routes', {credentials: 'same-origin'}).then(function (r) {
+    if (!r.ok) throw new Error('HTTP ' + r.status);
+    return r.json();
+  }).then(function (d) {
+    routes = (d && d.routes) || [];
+    renderMenu();
+    var init = pickInitial();
+    if (init) loadRoute(init, false);
+  }).catch(function (e) {
+    menuEl.innerHTML = '<div class="menu-empty">菜单加载失败：' + String(e && e.message || e) + '</div>';
+  });
+})();
+</script>
+</body>
+</html>

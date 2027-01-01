@@ -1,0 +1,17 @@
+{
+  "name": "Unicorn 模拟器",
+  "version": "1.2.0",
+  "runtime": [
+    "target"
+  ],
+  "lib": "libunicorn_plugin.so",
+  "tools": [],
+  "activation": "on_demand",
+  "provides": {
+    "lua": [
+      "uc"
+    ],
+    "tools": []
+  },
+  "docs": "unicorn 模拟器（目标 Lua 全局 uc，通过 lua/luaskill 使用）：uc.version()->str；uc.open(arch[,mode])->emu（arch=arm64|arm|x86|x86_64，arm 可 mode='thumb'）；emu:mem_map(addr,size,perms)/mem_unmap(addr,size)/mem_protect(addr,size,perms)；mem_write(addr,data)/mem_read(addr,n)->str；reg_read(name)/reg_write(name,val)（寄存器名如 x0/pc/sp/lr）；emu_start(begin[,until[,timeout_us[,count]]]) 默认 timeout 2s；emu_stop()；hook(kind,fn[,begin[,end]])（kind=code|block|mem|intr；code/block fn(addr,size) 返回 true 停止），unhook(id)；close()。常量：uc.PROT_READ/WRITE/EXEC/ALL；uc.MEM_READ/WRITE/FETCH。"
+}
