@@ -1,8 +1,8 @@
 <?xml version="1.0" encoding="utf-8"?>
 <manifest xmlns:android="http://schemas.android.com/apk/res/android"
     package="com.sanbuff.vdesk"
-    android:versionCode="10"
-    android:versionName="1.9">
+    android:versionCode="12"
+    android:versionName="1.11">
 
     <!-- ===== 可选 DEX 插件（zip：plugin.json + dex，宿主主进程 InProcPluginLoader 加载） ===== -->
     <permission

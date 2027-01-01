@@ -251,7 +251,9 @@ public final class AppUpdater {
                         + " size=" + size + " url=" + path);
                 return null;
             }
-            o.put("download", base(c) + path);
+            String dl = (path.startsWith("http://") || path.startsWith("https://"))
+                    ? path : base(c) + path;
+            o.put("download", dl);
             return o;
         } catch (Throwable t) {
             Log.w(TAG, "fetch: " + t);

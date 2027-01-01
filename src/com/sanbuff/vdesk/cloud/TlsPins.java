@@ -67,6 +67,8 @@ public final class TlsPins {
     static boolean isPinnedHost(String host) {
         if (host == null) return false;
         String h = host.toLowerCase();
+        /* 静态资源 CDN 使用系统信任链（下载后仍由 version 接口下发的 sha256 校验）。 */
+        if (h.equals("cdn.sanbuff.com")) return false;
         return h.equals("sanbuff.cn") || h.equals("sanbuff.com")
                 || h.endsWith(".sanbuff.cn") || h.endsWith(".sanbuff.com");
     }
